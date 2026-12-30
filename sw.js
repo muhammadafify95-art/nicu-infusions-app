@@ -1,21 +1,27 @@
-const CACHE_NAME = 'nicu-infusions-v8-cache-3';
+const CACHE_NAME = 'nicu-infusions-v8-cache-4';
 const PRECACHE_ASSETS = [
   './',
   './index.html',
   './styles.css',
   './app.js',
+  './manifest-v2.webmanifest',
   './manifest.webmanifest',
-  './icon.svg',
-  './icon-192.png',
-  './icon-512.png',
-  './icon-maskable-512.png',
-  './apple-touch-icon.png'
+  './nicu-icon-v2-192.png',
+  './nicu-icon-v2-512.png',
+  './nicu-icon-v2-maskable-512.png',
+  './nicu-apple-v2-180.png'
 ];
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(PRECACHE_ASSETS))
+      .then((cache) => Promise.all(
+        PRECACHE_ASSETS.map((url) =>
+          fetch(url, { cache: 'reload' })
+            .then((res) => (res && res.ok ? cache.put(url, res) : null))
+            .catch(() => null)
+        )
+      ))
       .then(() => self.skipWaiting())
   );
 });
@@ -39,10 +45,10 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Network-first so deployed updates appear immediately when online,
+  // Network-first with revalidation so updates appear immediately online,
   // with full offline cache fallback inside the NICU.
   event.respondWith(
-    fetch(request)
+    fetch(request, { cache: 'no-cache' })
       .then((response) => {
         if (response && response.ok && response.type === 'basic') {
           const clone = response.clone();

@@ -1214,7 +1214,7 @@ const I18N = {
           <div class="header-top">
             <div class="brand-row">
               <div class="brand-icon" aria-hidden="true">
-                <img src="./icon-192.png" alt="" class="brand-icon-img" />
+                <img src="./nicu-icon-v2-192.png" alt="" class="brand-icon-img" />
               </div>
               <div style="min-width:0">
                 <h1>${t('title')}</h1>
