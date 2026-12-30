@@ -816,9 +816,12 @@ const I18N = {
       size: savedSize,
       tab: 'calc',
       weightUnit: 'g',
-      weight: 2000,
+      weight: '',
       pma: '',
       drugId: 'adrenaline',
+      calcMode: 'forward',
+      uiDetails: { std: false, compat: false, eq: false, checks: false, chosen: false },
+      reverse: { amount: '', amountUnit: 'mg', vol: '24', rate: '1' },
       stockIds: Object.fromEntries(DRUGS.map(d => [d.id, d.stocks[0].id])),
       doses: Object.fromEntries(DRUGS.map(d => [d.id, d.defaultDose])),
       checks: [false, false, false, false],
@@ -1202,12 +1205,13 @@ const I18N = {
     }
 
     function renderHeader() {
+      const isAr = state.lang === 'ar';
       const tabs = [
         { id: 'calc', label: t('tabCalc') },
-        { id: 'fluids', label: state.lang === 'ar' ? 'السوائل والتغذية' : 'Fluids & Nutrition' },
-        { id: 'sheet', label: state.lang === 'ar' ? 'الجدول والطوارئ' : 'Quick & Resus' },
-        { id: 'beds', label: state.lang === 'ar' ? `الحضانات${state.beds && state.beds.length ? ` (${state.beds.length})` : ''}` : `Beds${state.beds && state.beds.length ? ` (${state.beds.length})` : ''}` },
-        { id: 'sources', label: state.lang === 'ar' ? 'المراجع والإعدادات' : 'Ref & Setup' }
+        { id: 'fluids', label: isAr ? 'السوائل والتغذية' : 'Fluids & Nutrition' },
+        { id: 'sheet', label: isAr ? 'الجدول والطوارئ' : 'Quick & Resus' },
+        { id: 'beds', label: isAr ? `الحضانات${state.beds && state.beds.length ? ` (${state.beds.length})` : ''}` : `Beds${state.beds && state.beds.length ? ` (${state.beds.length})` : ''}` },
+        { id: 'sources', label: isAr ? 'المراجع والإعدادات' : 'Ref & Setup' }
       ];
       return `
         <header class="header-wrap no-print">
@@ -1218,26 +1222,44 @@ const I18N = {
               </div>
               <div style="min-width:0">
                 <h1>${t('title')}</h1>
-                <p class="subtitle" style="text-align:${state.lang === 'ar' ? 'right' : 'left'}">${t('subtitle')}</p>
+                <p class="subtitle" style="text-align:${isAr ? 'right' : 'left'}">${t('subtitle')}</p>
               </div>
             </div>
-            <div class="header-actions" style="flex-wrap:wrap">
-              <div class="size-group ltr" role="group" aria-label="${state.lang === 'ar' ? 'حجم الخط والكروت' : 'Card & Text Size'}" title="${state.lang === 'ar' ? 'حجم الخط والكروت' : 'Card & Text Size'}">
-                <button type="button" data-size-btn="normal" class="size-btn ${state.size === 'normal' ? 'active' : ''}">A</button>
-                <button type="button" data-size-btn="large" class="size-btn ${state.size === 'large' ? 'active' : ''}">A+</button>
-                <button type="button" data-size-btn="xlarge" class="size-btn ${state.size === 'xlarge' ? 'active' : ''}">A++</button>
+            <details class="display-menu" id="display-menu">
+              <summary class="display-trigger" aria-label="${isAr ? 'إعدادات العرض' : 'Display settings'}">
+                <span aria-hidden="true">⚙</span>
+                <span>${isAr ? 'العرض' : 'Display'}</span>
+              </summary>
+              <div class="display-popover">
+                <div class="pop-row">
+                  <span class="pop-label">${isAr ? 'حجم الخط' : 'Text Size'}</span>
+                  <div class="size-group ltr" role="group" aria-label="${isAr ? 'حجم الخط والكروت' : 'Card & Text Size'}">
+                    <button type="button" data-size-btn="normal" class="size-btn ${state.size === 'normal' ? 'active' : ''}">A</button>
+                    <button type="button" data-size-btn="large" class="size-btn ${state.size === 'large' ? 'active' : ''}">A+</button>
+                    <button type="button" data-size-btn="xlarge" class="size-btn ${state.size === 'xlarge' ? 'active' : ''}">A++</button>
+                  </div>
+                </div>
+                <div class="pop-row">
+                  <span class="pop-label">${isAr ? 'المظهر' : 'Theme'}</span>
+                  <button id="btn-theme" type="button" class="btn btn-sm" style="min-height:36px;padding:0 12px">
+                    ${state.theme === 'dark' ? (isAr ? '☀ فاتح' : '☀ Light') : (isAr ? '☾ داكن' : '☾ Dark')}
+                  </button>
+                </div>
+                <div class="pop-row">
+                  <span class="pop-label">${isAr ? 'اللغة' : 'Language'}</span>
+                  <button id="btn-lang" type="button" class="btn btn-sm" style="min-height:36px;padding:0 12px">${t('langBtn')}</button>
+                </div>
               </div>
-              <button id="btn-theme" type="button" class="btn btn-sm" title="Theme">
-                ${state.theme === 'dark' ? (state.lang === 'ar' ? '☀ فاتح' : '☀ Light') : (state.lang === 'ar' ? '☾ داكن' : '☾ Dark')}
-              </button>
-              <button id="btn-lang" type="button" class="btn btn-sm">${t('langBtn')}</button>
-            </div>
+            </details>
           </div>
 
-          <div class="banner tint-warning">
-            <span class="banner-title">⚠ ${t('draftBadge')}</span>
-            <span class="banner-sub"> — ${t('storageNote')}</span>
-          </div>
+          <details class="draft-strip">
+            <summary>
+              <span>⚠ ${isAr ? 'مسودة — يلزم اعتماد الصيدلية' : 'DRAFT — pharmacy review needed'}</span>
+              <span class="draft-strip-hint">${isAr ? 'التفاصيل' : 'Details'}</span>
+            </summary>
+            <div class="draft-strip-body">${t('draftBadge')} — ${t('storageNote')}</div>
+          </details>
 
           <nav class="tabs-nav" role="tablist">
             ${tabs.map(tb => `
@@ -1250,6 +1272,10 @@ const I18N = {
     }
 
     function wtAlertHtml(wt) {
+      const rawEmpty = normalizeNumStr(state.weight) === '';
+      if (rawEmpty) {
+        return `<p class="wt-empty-hint">${state.lang === 'ar' ? 'أدخل وزن الرضيع لبدء الحساب' : 'Enter baby weight to calculate'}</p>`;
+      }
       if (!Number.isFinite(wt) || wt <= 0) return `<p class="text-xs fw-bold text-error" style="margin:4px 0 0">${t('weightInvalid')}</p>`;
       if (wt < 0.3) return `<p class="text-xs fw-bold text-warning" style="margin:4px 0 0">${t('weightWarnLow')}</p>`;
       if (wt > 6.0) return `<p class="text-xs fw-bold text-error" style="margin:4px 0 0">${t('weightWarnHigh')}</p>`;
@@ -1259,55 +1285,156 @@ const I18N = {
     function renderPatientBar() {
       const wtKg = getWeightKg();
       const isG = state.weightUnit === 'g';
-      const presets = isG ? [800, 1000, 1500, 2000, 2500, 3000, 3500] : [0.8, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5];
+      const isAr = state.lang === 'ar';
       return `
-        <section class="card">
-          <div class="patient-grid">
-            <div class="stack-xs">
-              <div class="row-between" style="align-items:center">
-                <label for="input-weight" class="section-label">${state.lang === 'ar' ? (isG ? 'وزن الرضيع (بالجرام)' : 'وزن الرضيع (بالكيلو)') : (isG ? 'Patient Weight (grams)' : 'Patient Weight (kg)')}</label>
-                <div class="size-group ltr" role="group" aria-label="Weight unit">
-                  <button type="button" data-wt-unit="g" class="size-btn ${isG ? 'active' : ''}">g</button>
-                  <button type="button" data-wt-unit="kg" class="size-btn ${!isG ? 'active' : ''}">kg</button>
-                </div>
+        <section class="card weight-card-compact">
+          <div class="weight-row-compact">
+            <label for="input-weight" class="section-label" style="margin:0">${isAr ? 'وزن الرضيع' : 'Weight'}</label>
+            <div class="weight-input-cluster">
+              <input id="input-weight" type="text" inputmode="${isG ? 'numeric' : 'decimal'}" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(state.weight)}" placeholder="${isG ? (isAr ? 'مثال: 2000' : 'e.g. 2000') : (isAr ? 'مثال: 2.0' : 'e.g. 2.0')}" class="input input-lg num" />
+              <div class="size-group ltr" role="group" aria-label="Weight unit">
+                <button type="button" data-wt-unit="g" class="size-btn ${isG ? 'active' : ''}">g</button>
+                <button type="button" data-wt-unit="kg" class="size-btn ${!isG ? 'active' : ''}">kg</button>
               </div>
-              <div class="row-wrap">
-                <input id="input-weight" type="text" inputmode="${isG ? 'numeric' : 'decimal'}" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(state.weight)}" class="input input-lg num" />
-                <span class="text-sm fw-extra text-primary ltr">${isG ? 'g' : 'kg'}</span>
-                <span id="weight-grams" class="text-xs fw-bold text-muted num">(${formatWeightEquiv(wtKg)})</span>
-              </div>
-              <div id="weight-alert">${wtAlertHtml(wtKg)}</div>
-            </div>
-            <div class="stack-xs patient-presets">
-              <span class="section-label ltr" style="text-align:${state.lang === 'ar' ? 'right' : 'left'}">${isG ? 'g' : 'kg'}</span>
-              <div class="row-wrap ltr" style="justify-content:${state.lang === 'ar' ? 'flex-end' : 'flex-start'}">
-                ${presets.map(p => `<button type="button" data-wt="${p}" class="btn-chip num ${Math.abs(parseNum(state.weight) - p) < 0.001 ? 'active' : ''}">${isG ? p : p.toFixed(1)}</button>`).join('')}
-              </div>
-            </div>
-            <div class="stack-xs">
-              <label for="select-pma" class="section-label">${t('pmaLabel')}</label>
-              <select id="select-pma" class="select">
-                <option value="" ${state.pma === '' ? 'selected' : ''}>${t('pmaUnset')}</option>
-                <option value="lt32" ${state.pma === 'lt32' ? 'selected' : ''}>${t('pmaLt32')}</option>
-                <option value="32_34" ${state.pma === '32_34' ? 'selected' : ''}>${t('pma3234')}</option>
-                <option value="ge35" ${state.pma === 'ge35' ? 'selected' : ''}>${t('pmaGe35')}</option>
-              </select>
+              <span id="weight-grams" class="text-xs fw-bold text-muted num" style="white-space:nowrap">(${formatWeightEquiv(wtKg)})</span>
             </div>
           </div>
+          <div id="weight-alert">${wtAlertHtml(wtKg)}</div>
         </section>
       `;
     }
 
-    function renderCalcOutputHtml(drug, stock, wt, dose) {
-      const res = calculate(drug, stock, wt, dose);
-      const alerts = drug.doseAlerts(dose, wt, state.pma);
-      const checkedCount = state.checks.filter(Boolean).length;
-      const allChecked = checkedCount === 4;
+    function getDefaultRevUnit(drug) {
+      return (drug.id === 'fentanyl' || drug.id === 'prostin') ? 'mcg' : 'mg';
+    }
+
+    function computeReverseDose(drug, wt) {
+      const rev = state.reverse || { amount: '', amountUnit: getDefaultRevUnit(drug), vol: '24', rate: '1' };
+      const amt = parseNum(rev.amount);
+      const vol = parseNum(rev.vol);
+      const rate = parseNum(rev.rate);
+      const unit = rev.amountUnit || getDefaultRevUnit(drug);
+      const wtValid = Number.isFinite(wt) && wt > 0;
+      const amtValid = Number.isFinite(amt) && amt > 0;
+      const volValid = Number.isFinite(vol) && vol > 0;
+      const rateValid = Number.isFinite(rate) && rate >= 0;
+      if (!wtValid || !amtValid || !volValid || !rateValid) {
+        return { valid: false, wtValid, amtValid, volValid, rateValid, dose: NaN, concInStdUnit: NaN, concMcgMl: NaN, concMgMl: NaN, eqText: '' };
+      }
+      const totalMcg = unit === 'mg' ? amt * 1000 : amt;
+      const totalMg = unit === 'mg' ? amt : amt / 1000;
+      const concMcgMl = totalMcg / vol;
+      const concMgMl = totalMg / vol;
+
+      let dose = NaN;
+      let eqText = '';
+      if (drug.unitType === 'mcg_kg_min') {
+        dose = (concMcgMl * rate) / (wt * 60);
+        eqText = `(${formatConcNum(totalMcg)} mcg ÷ ${formatRate(vol)} mL) × ${formatRate(rate)} mL/h ÷ (${wt.toFixed(wt < 1 ? 3 : 2)} kg × 60)`;
+      } else if (drug.unitType === 'mg_kg_hr') {
+        dose = (concMgMl * rate) / wt;
+        eqText = `(${formatConcNum(totalMg)} mg ÷ ${formatRate(vol)} mL) × ${formatRate(rate)} mL/h ÷ ${wt.toFixed(wt < 1 ? 3 : 2)} kg`;
+      } else {
+        dose = (concMcgMl * rate) / wt;
+        eqText = `(${formatConcNum(totalMcg)} mcg ÷ ${formatRate(vol)} mL) × ${formatRate(rate)} mL/h ÷ ${wt.toFixed(wt < 1 ? 3 : 2)} kg`;
+      }
+      const stdInfo = getStdConcInfo(drug, wt);
+      const concInStdUnit = stdInfo.unit === 'mg/mL' ? concMgMl : concMcgMl;
+      return { valid: true, wtValid, amtValid, volValid, rateValid, dose, concInStdUnit, concMcgMl, concMgMl, totalMcg, totalMg, vol, rate, unit, eqText };
+    }
+
+    function formatRevDose(val, unitType) {
+      if (!Number.isFinite(val) || val < 0) return '—';
+      if (val === 0) return '0';
+      if (unitType === 'mcg_kg_min') {
+        if (val < 0.01) return val.toFixed(4);
+        if (val < 1) return val.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+        return val.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+      }
+      if (val < 0.1) return val.toFixed(3).replace(/0+$/, '').replace(/\.$/, '');
+      return val.toFixed(2).replace(/0+$/, '').replace(/\.$/, '');
+    }
+
+    function renderReverseOutputHtml(drug, wt) {
+      const isAr = state.lang === 'ar';
+      const r = computeReverseDose(drug, wt);
+      const alerts = r.valid ? drug.doseAlerts(r.dose, wt, state.pma) : [];
+      const stdChk = r.valid ? checkConcAgainstV7(drug, wt, r.concInStdUnit) : null;
+      const canConvert = r.valid && r.dose > 0;
+      const emptyMsg = !r.wtValid
+        ? (isAr ? 'أدخل وزن الرضيع بالأعلى أولاً لحساب الجرعة الفعلية.' : 'Enter baby weight above first to compute the actual dose.')
+        : (isAr ? 'أدخل كمية الدواء داخل السرنجة ومعدّل المضخة لعرض الجرعة الفعلية فوراً.' : 'Enter syringe drug amount and pump rate to see the exact current dose.');
 
       return `
         ${alerts.map(a => `
           <div class="box-soft ${a.level === 'error' ? 'tint-error text-error' : a.level === 'warning' ? 'tint-warning' : 'tint-primary'} fw-bold">
-            ${a.level === 'error' ? '⛔ ' : a.level === 'warning' ? '⚠️ ' : 'ℹ️ '}${state.lang === 'ar' ? a.ar : a.en}
+            ${a.level === 'error' ? '⛔ ' : a.level === 'warning' ? '⚠️ ' : 'ℹ️ '}${isAr ? a.ar : a.en}
+          </div>
+        `).join('')}
+
+        <div class="card stack-md">
+          <div class="rev-hero ${r.valid ? 'tint-primary' : 'tint-muted'}">
+            <div class="kpi-label">${isAr ? 'الجرعة الفعلية الحالية' : 'Current Actual Dose'}</div>
+            <div class="rev-hero-val num ${r.valid ? 'text-primary' : 'text-muted'}" style="margin-top:6px">
+              ${r.valid ? formatRevDose(r.dose, drug.unitType) : '—'}
+            </div>
+            <div class="mono text-sm fw-bold ltr ${r.valid ? 'text-primary' : 'text-muted'}" style="margin-top:4px">${drug.unit}</div>
+            ${!r.valid ? `<div class="text-xs text-muted" style="margin-top:10px">${emptyMsg}</div>` : ''}
+          </div>
+
+          ${r.valid ? `
+            <div class="facts-grid">
+              <div class="fact-box tint-muted">
+                <div class="text-muted">${isAr ? 'تركيز السرنجة' : 'Syringe Conc.'}</div>
+                <div class="fw-bold num">${formatConcNum(r.concInStdUnit)} ${stdChk.info.unit}</div>
+              </div>
+              <div class="fact-box tint-muted">
+                <div class="text-muted">${isAr ? 'معدل المضخة' : 'Pump Rate'}</div>
+                <div class="fw-bold num">${formatRate(r.rate)} mL/h</div>
+              </div>
+            </div>
+
+            <div class="box-soft ${stdChk.level === 'error' ? 'tint-error text-error' : stdChk.level === 'warning' ? 'tint-warning text-warning' : 'tint-success text-success'} stack-xs text-xs">
+              <div class="fw-bold">${stdChk.level === 'error' ? '⛔ ' : stdChk.level === 'warning' ? '⚠️ ' : '✓ '}${isAr ? stdChk.labelAr : stdChk.labelEn}</div>
+              <div style="color:var(--foreground)">${isAr ? stdChk.info.noteAr : stdChk.info.noteEn}</div>
+            </div>
+
+            <div class="box-soft tint-muted stack-xs">
+              <div class="fw-bold text-xs">${isAr ? 'الحسبة المستخدمة' : 'Calculation'}</div>
+              <div class="mono text-xs ltr" style="text-align:${isAr ? 'right' : 'left'};word-break:break-word">${r.eqText} = <span class="text-primary fw-bold">${formatRevDose(r.dose, drug.unitType)} ${drug.unit}</span></div>
+            </div>
+
+            <button type="button" id="btn-rev-to-fwd" class="btn btn-primary" ${!canConvert ? 'disabled' : ''}>
+              ↺ ${isAr ? 'تحويل لتحضير سرنجة 24 mL على نفس الجرعة' : 'Convert to 24 mL @ 1 mL/h prep'}
+            </button>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    function renderCalcOutputHtml(drug, stock, wt, dose) {
+      const isAr = state.lang === 'ar';
+      const det = state.uiDetails || (state.uiDetails = { std: false, compat: false, eq: false, checks: false, chosen: false });
+      const res = calculate(drug, stock, wt, dose);
+      const alerts = res.valid ? drug.doseAlerts(dose, wt, state.pma) : [];
+      const checkedCount = state.checks.filter(Boolean).length;
+      const allChecked = checkedCount === 4;
+      const c24 = checkConcAgainstV7(drug, wt, res.finalConc);
+      const opts = getV7VolOptions(drug, res, wt);
+      const stdOpt = opts[0];
+      const avChk = (state.altVolOpen && res.valid) ? getActiveAltVolume(drug, res, wt) : null;
+      const usingAlt = !!(avChk && avChk.valid && !avChk.equals24 && !avChk.impossible);
+      const heroTotalVol = usingAlt ? formatRate(avChk.vol) : '24';
+      const heroRate = usingAlt ? formatRate(avChk.rate) : '1';
+      const heroDil = usingAlt ? formatVol(Math.max(0, avChk.vol - res.drugVol)) : (res.valid && !res.exceeds24 ? formatVol(res.diluentVol) : '—');
+      const stdBadge = !res.valid ? '' : (c24.level === 'error' ? '⛔' : c24.level === 'warning' ? '⚠️' : '✓');
+      const stdAccCls = !res.valid ? '' : (c24.level === 'error' ? 'acc-error' : c24.level === 'warning' ? 'acc-warning' : '');
+      const yInfo = YSITE_INFO.find(x => x.id === drug.id);
+
+      return `
+        ${alerts.map(a => `
+          <div class="box-soft ${a.level === 'error' ? 'tint-error text-error' : a.level === 'warning' ? 'tint-warning' : 'tint-primary'} fw-bold">
+            ${a.level === 'error' ? '⛔ ' : a.level === 'warning' ? '⚠️ ' : 'ℹ️ '}${isAr ? a.ar : a.en}
           </div>
         `).join('')}
 
@@ -1332,64 +1459,55 @@ const I18N = {
             </div>
           ` : ''}
 
-          <div class="kpi-grid">
+          <!-- Hero 3 numbers: Draw • Total/Diluent • Rate -->
+          <div class="kpi-grid-3">
             <div class="kpi-box ${res.exceeds24 ? 'tint-error' : 'tint-primary'}">
-              <div class="kpi-label">${t('drugToDraw')}</div>
+              <div class="kpi-label">${isAr ? 'اسحب' : 'Draw'}</div>
               <div class="kpi-value num ${res.exceeds24 ? 'text-error' : 'text-primary'}">
                 ${res.valid ? formatVol(res.drugVol) : '—'} <span class="kpi-unit">mL</span>
               </div>
             </div>
             <div class="kpi-box tint-muted">
-              <div class="kpi-label">${t('diluentToAdd')}</div>
-              <div class="kpi-value num ${res.exceeds24 ? 'text-error' : ''}">
-                ${res.valid && !res.exceeds24 ? `${formatVol(res.diluentVol)} <span class="kpi-unit">mL</span>` : '—'}
-              </div>
+              <div class="kpi-label">${isAr ? 'كمّل لحد' : 'Total Vol'}</div>
+              <div class="kpi-value num">${res.valid && !res.exceeds24 ? `${heroTotalVol} <span class="kpi-unit">mL</span>` : '—'}</div>
+              <div class="kpi-sub num">${res.valid && !res.exceeds24 ? `+ ${heroDil} mL` : ''}</div>
+            </div>
+            <div class="kpi-box tint-muted kpi-hero-rate">
+              <div class="kpi-label">${isAr ? 'المعدّل' : 'Rate'}</div>
+              <div class="kpi-value num">${res.valid && !res.exceeds24 ? `${heroRate} <span class="kpi-unit">mL/h</span>` : '—'}</div>
+              ${usingAlt ? `<div class="kpi-sub text-primary">${isAr ? 'حجم بديل' : 'Alt vol'}</div>` : `<div class="kpi-sub">${isAr ? 'تُحسب ضمن السوائل' : 'Count in fluids'}</div>`}
             </div>
           </div>
 
-          ${renderSyringeSVG(res.drugVol, res.exceeds24)}
+          ${!res.valid ? `<div class="box-soft tint-muted text-xs" style="text-align:center">${isAr ? 'أدخل وزن الرضيع بالأعلى لعرض كمية السحب والمحلول.' : 'Enter baby weight above to display draw &amp; diluent volumes.'}</div>` : renderSyringeSVG(res.drugVol, res.exceeds24)}
 
-          <div class="facts-grid divider-t">
-            <div class="fact-box tint-muted"><div class="text-muted">${t('finalVol')}</div><div class="fw-bold num">24 mL</div></div>
-            <div class="fact-box tint-muted"><div class="text-muted">${t('pumpRate')}</div><div class="fw-bold num">1 mL/h</div></div>
-            <div class="fact-box tint-muted"><div class="text-muted">${t('totalInSyringe')}</div><div class="fw-bold num">${res.valid ? formatAmount(res.totalAmount, res.totalUnit) : '—'}</div></div>
-            <div class="fact-box tint-muted"><div class="text-muted">${t('finalConc')}</div><div class="fw-bold num">${res.valid ? formatAmount(res.finalConc, res.totalUnit) + '/mL' : '—'}</div></div>
+          <div class="row-wrap no-print">
+            <button type="button" id="btn-copy-label" class="btn" style="flex:1;min-width:120px" ${!res.valid ? 'disabled' : ''}>${t('copyBtn')}</button>
+            <button type="button" id="btn-open-label" class="btn btn-primary">🏷 ${isAr ? 'ملصق 5×3' : 'Label 5×3'}</button>
+            <button type="button" id="btn-print" class="btn">${t('printBtn')}</button>
           </div>
 
-          <div class="text-xs text-muted fw-bold" style="text-align:center">${t('inTotalFluids')}</div>
-          ${(() => {
-            const c24 = checkConcAgainstV7(drug, wt, res.finalConc);
-            const opts = getV7VolOptions(drug, res, wt);
-            const stdOpt = opts[0];
-            const activeBg = c24.level === 'error' ? 'tint-error text-error' : c24.level === 'warning' ? 'tint-warning' : 'tint-success text-success';
-            const isAr = state.lang === 'ar';
-            return `
-              <div class="box-soft ${res.valid ? activeBg : 'tint-muted'} stack-xs text-xs">
+          <!-- Accordion 1: v7 Standard Conc & optional <24 mL volume -->
+          <details class="ui-acc ${stdAccCls} no-print" data-detail="std" ${det.std ? 'open' : ''}>
+            <summary>
+              <span>${stdBadge ? stdBadge + ' ' : '🧪 '}${isAr ? 'التركيز القياسي (v7) وخيار حجم أقل' : 'v7 Standard Conc. &amp; Min Volume'}</span>
+              <span class="ui-acc-chev">▾</span>
+            </summary>
+            <div class="ui-acc-body">
+              <div class="box-soft ${res.valid ? (c24.level === 'error' ? 'tint-error text-error' : c24.level === 'warning' ? 'tint-warning text-warning' : 'tint-success text-success') : 'tint-muted'} stack-xs text-xs">
                 <div class="row-between" style="align-items:center">
-                  <strong>${res.valid ? (c24.level === 'error' ? '⛔ ' : c24.level === 'warning' ? '⚠️ ' : '✓ ') : ''}${isAr ? 'التركيز القياسي (v7):' : 'Standard Conc (v7):'} <span class="num">${res.valid ? formatConcNum(res.finalConc) + ' ' + c24.info.unit : '—'}</span></strong>
+                  <strong>${isAr ? 'تركيز 24 mL:' : '24 mL Conc:'} <span class="num">${res.valid ? formatConcNum(res.finalConc) + ' ' + c24.info.unit : '—'}</span></strong>
                   <span class="alt-vol-badge">${c24.info.source}</span>
                 </div>
                 <div style="color:var(--foreground)">${res.valid ? (isAr ? c24.labelAr : c24.labelEn) + ' — ' : ''}${isAr ? c24.info.noteAr : c24.info.noteEn}</div>
-                ${res.valid && c24.level !== 'ok' ? `<div class="fw-bold">${isAr ? `لا تستخدم 24 mL @ 1 mL/h بدون موافقة الصيدلية — القياسي: ${formatRate(stdOpt.vol)} mL @ ${formatRate(stdOpt.rate)} mL/h.` : `Do NOT use 24 mL @ 1 mL/h without pharmacy approval — standard: ${formatRate(stdOpt.vol)} mL @ ${formatRate(stdOpt.rate)} mL/h.`}</div>` : ''}
+                ${res.valid && c24.level !== 'ok' && stdOpt ? `<div class="fw-bold">${isAr ? `القياسي: ${formatRate(stdOpt.vol)} mL @ ${formatRate(stdOpt.rate)} mL/h.` : `Standard: ${formatRate(stdOpt.vol)} mL @ ${formatRate(stdOpt.rate)} mL/h.`}</div>` : ''}
               </div>
-              <div class="box-soft ${state.altVolOpen ? 'tint-primary' : 'tint-muted'} stack-sm no-print">
+              <div class="box-soft ${state.altVolOpen ? 'tint-primary' : 'tint-muted'} stack-sm">
                 <button type="button" id="btn-toggle-alt-vol" class="alt-vol-toggle">
                   <span>💧 ${isAr
-                    ? (state.altVolOpen
-                        ? 'حسبة التركيز القياسي / أقل حجم مسموح من v7 (اختياري)'
-                        : (stdOpt && stdOpt.vol < 23.99
-                            ? `أقل حجم مسموح حسب v7: <span class="num">${formatRate(stdOpt.vol)} mL</span> @ <span class="num">${formatRate(stdOpt.rate)} mL/h</span> (اختياري)`
-                            : (stdOpt && stdOpt.vol > 24.01
-                                ? `حجم التركيز القياسي حسب v7: <span class="num">${formatRate(stdOpt.vol)} mL</span> @ <span class="num">${formatRate(stdOpt.rate)} mL/h</span>`
-                                : 'عرض خيار التركيز القياسي والمعدل حسب v7')))
-                    : (state.altVolOpen
-                        ? 'v7 Standard / Min-Volume Mode (optional)'
-                        : (stdOpt && stdOpt.vol < 23.99
-                            ? `Min volume per v7: <span class="num">${formatRate(stdOpt.vol)} mL</span> @ <span class="num">${formatRate(stdOpt.rate)} mL/h</span>`
-                            : (stdOpt && stdOpt.vol > 24.01
-                                ? `v7 standard-conc volume: <span class="num">${formatRate(stdOpt.vol)} mL</span> @ <span class="num">${formatRate(stdOpt.rate)} mL/h</span>`
-                                : 'Show v7 standard-conc volume &amp; rate')))}</span>
-                  <span class="alt-vol-badge">${state.altVolOpen ? (isAr ? 'إغلاق ▴' : 'Hide ▴') : (isAr ? 'خيار ▾' : 'Option ▾')}</span>
+                    ? (state.altVolOpen ? 'إخفاء حسبة الحجم البديل' : (stdOpt && stdOpt.vol < 23.99 ? `اختيار أقل حجم مسموح: ${formatRate(stdOpt.vol)} mL @ ${formatRate(stdOpt.rate)}/h` : 'اختيار حجم / تركيز بديل من v7'))
+                    : (state.altVolOpen ? 'Hide alt-volume mode' : (stdOpt && stdOpt.vol < 23.99 ? `Use min vol: ${formatRate(stdOpt.vol)} mL @ ${formatRate(stdOpt.rate)}/h` : 'Use v7 alt volume & rate'))}</span>
+                  <span class="alt-vol-badge">${state.altVolOpen ? (isAr ? 'إغلاق ▴' : 'Hide ▴') : (isAr ? 'تفعيل ▾' : 'Enable ▾')}</span>
                 </button>
                 ${state.altVolOpen ? `
                   <div class="stack-sm divider-t">
@@ -1397,7 +1515,7 @@ const I18N = {
                       ${opts.map(o => `<button type="button" data-alt-mode="${o.mode}" class="btn-chip ${state.altMode === o.mode ? 'active' : ''}">${isAr ? o.labelAr : o.labelEn}: <span class="num">${formatConcNum(o.conc)} ${c24.info.unit} → ${formatRate(o.vol)} mL @ ${formatRate(o.rate)}/h</span></button>`).join('')}
                     </div>
                     <div class="row-wrap">
-                      <label for="input-alt-vol" class="text-xs fw-bold text-muted">${isAr ? 'أو اختبر حجماً مخصصاً:' : 'Or test custom vol:'}</label>
+                      <label for="input-alt-vol" class="text-xs fw-bold text-muted">${isAr ? 'حجم مخصص:' : 'Custom vol:'}</label>
                       <input id="input-alt-vol" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(state.altMode === 'custom' ? state.altVol : (opts.find(o => o.mode === state.altMode) || opts[0] || {}).vol ? formatRate((opts.find(o => o.mode === state.altMode) || opts[0]).vol) : '')}" class="sheet-dose-inp num" />
                       <span class="text-xs fw-extra text-primary ltr">mL</span>
                     </div>
@@ -1405,149 +1523,248 @@ const I18N = {
                   </div>
                 ` : ''}
               </div>
-            `;
-          })()}
-
-          <div class="box-soft tint-muted stack-xs">
-            <div class="fw-bold">${t('equationTitle')}</div>
-            <div class="mono text-xs text-muted ltr" style="text-align:${state.lang === 'ar' ? 'right' : 'left'};word-break:break-word">${stock.equationText}</div>
-            ${res.valid ? `<div class="mono text-xs fw-bold ltr" style="text-align:${state.lang === 'ar' ? 'right' : 'left'};word-break:break-word">${res.eqEvaluated} = <span class="text-primary">${formatVol(res.drugVol)} mL</span></div>` : ''}
-          </div>
-
-          <div class="stack-xs divider-t">
-            <div class="section-label">${t('compatTitle')}</div>
-            <div class="row-wrap ltr" style="justify-content:${state.lang === 'ar' ? 'flex-end' : 'flex-start'}">
-              ${drug.diluents.map(dl => `<span class="badge tint-muted fw-extra">${dl}</span>`).join('')}
             </div>
-            <p class="text-xs text-muted" style="margin:2px 0 0">${state.lang === 'ar' ? drug.diluentNote.ar : drug.diluentNote.en}</p>${(() => { const y = YSITE_INFO.find(x => x.id === drug.id); return y ? `<div class="divider-t text-xs" style="margin-top:6px;padding-top:6px"><strong>🔗 ${state.lang === 'ar' ? 'الخط المفضّل:' : 'Line:'}</strong> ${state.lang === 'ar' ? y.lineAr : y.lineEn}<br><strong class="text-error">${state.lang === 'ar' ? 'تجنّب:' : 'Avoid:'}</strong> ${state.lang === 'ar' ? y.avoidAr : y.avoidEn}</div>` : ''; })()}
-          </div>
+          </details>
 
-          <div class="row-wrap divider-t no-print">
-            <button type="button" id="btn-copy-label" class="btn" style="flex:1;min-width:140px" ${!res.valid ? 'disabled' : ''}>${t('copyBtn')}</button>
-            <button type="button" id="btn-open-label" class="btn btn-primary">🏷 ${state.lang === 'ar' ? 'ملصق 5×3' : 'Label 5×3'}</button><button type="button" id="btn-print" class="btn">${t('printBtn')}</button>
-          </div>
-        </div>
-
-        <div class="card stack-sm no-print">
-          <div class="row-between">
-            <div>
-              <h3 style="margin:0;font-size:14px">${t('verifyTitle')}</h3>
-              <p class="text-xs text-muted" style="margin:2px 0 0">${t('verifySub')}</p>
+          <!-- Accordion 2: Diluents & Y-site -->
+          <details class="ui-acc" data-detail="compat" ${det.compat ? 'open' : ''}>
+            <summary>
+              <span>🔗 ${isAr ? 'المذيبات والتوافق (Y-site)' : 'Diluents &amp; Y-site'}</span>
+              <span class="ui-acc-chev">▾</span>
+            </summary>
+            <div class="ui-acc-body">
+              <div class="row-wrap ltr" style="justify-content:${isAr ? 'flex-end' : 'flex-start'}">
+                ${drug.diluents.map(dl => `<span class="badge tint-muted fw-extra">${dl}</span>`).join('')}
+              </div>
+              <p class="text-xs text-muted" style="margin:0">${isAr ? drug.diluentNote.ar : drug.diluentNote.en}</p>
+              ${yInfo ? `<div class="divider-t text-xs" style="padding-top:8px"><strong>${isAr ? 'الخط المفضّل:' : 'Line:'}</strong> ${isAr ? yInfo.lineAr : yInfo.lineEn}<br><strong class="text-error">${isAr ? 'تجنّب:' : 'Avoid:'}</strong> ${isAr ? yInfo.avoidAr : yInfo.avoidEn}</div>` : ''}
             </div>
-            <span class="badge ${allChecked && !res.exceeds24 ? 'tint-success text-success' : 'tint-muted text-muted'}">
-              ${allChecked && !res.exceeds24 ? '✓ ' + t('verifiedDone') : t('verifiedPending').replace('{n}', checkedCount)}
-            </span>
-          </div>
-          <div class="stack-xs">
-            ${(() => {
-              const avChk = state.altVolOpen ? getActiveAltVolume(drug, res, wt) : null;
-              const activeRate = (avChk && avChk.valid && !avChk.equals24 && !avChk.impossible) ? formatRate(avChk.rate) : '1';
-              const v4Dynamic = activeRate === '1' ? t('v4') : (state.lang === 'ar'
-                ? `المحلول المتوافق، التركيز الأقصى، ومعدل المضخة الجديد <span class="ltr" style="white-space:nowrap">${activeRate} mL/hour</span> تم تأكيدهما`
-                : `Compatible diluent, max concentration, and NEW pump rate ${activeRate} mL/hour confirmed`);
-              return [t('v1'), t('v2'), t('v3'), v4Dynamic];
-            })().map((label, idx) => `
-              <label class="check-item">
-                <input type="checkbox" data-check="${idx}" ${state.checks[idx] ? 'checked' : ''} />
-                <span class="${state.checks[idx] ? 'fw-bold' : 'text-muted'}">${label}</span>
-              </label>
-            `).join('')}
-          </div>
+          </details>
+
+          <!-- Accordion 3: Equation & Totals -->
+          <details class="ui-acc" data-detail="eq" ${det.eq ? 'open' : ''}>
+            <summary>
+              <span>🧮 ${isAr ? 'المعادلة وإجمالي الدواء في السرنجة' : 'Equation &amp; Syringe Totals'}</span>
+              <span class="ui-acc-chev">▾</span>
+            </summary>
+            <div class="ui-acc-body">
+              <div class="facts-grid">
+                <div class="fact-box tint-muted"><div class="text-muted">${t('totalInSyringe')}</div><div class="fw-bold num">${res.valid ? formatAmount(res.totalAmount, res.totalUnit) : '—'}</div></div>
+                <div class="fact-box tint-muted"><div class="text-muted">${t('finalConc')}</div><div class="fw-bold num">${res.valid ? formatAmount(res.finalConc, res.totalUnit) + '/mL' : '—'}</div></div>
+              </div>
+              <div class="mono text-xs text-muted ltr" style="text-align:${isAr ? 'right' : 'left'};word-break:break-word">${stock.equationText}</div>
+              ${res.valid ? `<div class="mono text-xs fw-bold ltr" style="text-align:${isAr ? 'right' : 'left'};word-break:break-word">${res.eqEvaluated} = <span class="text-primary">${formatVol(res.drugVol)} mL</span></div>` : ''}
+            </div>
+          </details>
+
+          <!-- Accordion 4: 4-point double check -->
+          <details class="ui-acc no-print" data-detail="checks" ${det.checks ? 'open' : ''}>
+            <summary>
+              <span>☑ ${isAr ? 'التحقق المزدوج' : 'Double-Check'} <span class="badge ${allChecked && !res.exceeds24 ? 'tint-success text-success' : 'tint-muted text-muted'}" style="margin-inline-start:6px">${allChecked && !res.exceeds24 ? '✓ ' + t('verifiedDone') : t('verifiedPending').replace('{n}', checkedCount)}</span></span>
+              <span class="ui-acc-chev">▾</span>
+            </summary>
+            <div class="ui-acc-body">
+              <p class="text-xs text-muted" style="margin:0">${t('verifySub')}</p>
+              <div class="stack-xs">
+                ${(() => {
+                  const activeRate = usingAlt ? formatRate(avChk.rate) : '1';
+                  const v4Dynamic = activeRate === '1' ? t('v4') : (isAr
+                    ? `المحلول المتوافق، التركيز الأقصى، ومعدل المضخة الجديد <span class="ltr" style="white-space:nowrap">${activeRate} mL/hour</span> تم تأكيدهما`
+                    : `Compatible diluent, max concentration, and NEW pump rate ${activeRate} mL/hour confirmed`);
+                  return [t('v1'), t('v2'), t('v3'), v4Dynamic];
+                })().map((label, idx) => `
+                  <label class="check-item">
+                    <input type="checkbox" data-check="${idx}" ${state.checks[idx] ? 'checked' : ''} />
+                    <span class="${state.checks[idx] ? 'fw-bold' : 'text-muted'}">${label}</span>
+                  </label>
+                `).join('')}
+              </div>
+            </div>
+          </details>
         </div>
       `;
     }
 
     function renderCalcTab() {
+      const isAr = state.lang === 'ar';
       const drug = getDrug();
       const stock = getStock(drug);
       const wt = getWeightKg();
       const dose = parseNum(state.doses[drug.id]);
+      const needsPma = drug.id === 'milrinone' || drug.id === 'midazolam';
+      const det = state.uiDetails || (state.uiDetails = { std: false, compat: false, eq: false, checks: false, chosen: false });
+      const rev = state.reverse || (state.reverse = { amount: '', amountUnit: getDefaultRevUnit(drug), vol: '24', rate: '1' });
 
       return `
         <div class="stack-lg fade-in">
           ${renderPatientBar()}
 
+          <div class="mode-switch no-print" role="group" aria-label="${isAr ? 'وضع الحاسبة' : 'Calculator mode'}">
+            <button type="button" data-calc-mode="forward" class="mode-btn ${state.calcMode === 'forward' ? 'active' : ''}">
+              💉 ${isAr ? 'تحضير سرنجة (24 mL)' : 'Syringe Prep (24 mL)'}
+            </button>
+            <button type="button" data-calc-mode="reverse" class="mode-btn ${state.calcMode === 'reverse' ? 'active' : ''}">
+              ↺ ${isAr ? 'حاسبة الجرعة العكسية' : 'Reverse Dose Calc'}
+            </button>
+          </div>
+
           <section class="stack-xs no-print">
-            <h2 class="section-label">${t('chooseDrug')}</h2>
-            <div class="drug-grid">
-              ${DRUGS.map(d => `
-                <button type="button" data-drug="${d.id}" class="drug-btn ${d.id === drug.id ? 'active' : ''}">
-                  <div style="width:100%;min-width:0">
-                    <div class="drug-btn-name ltr" style="text-align:${state.lang === 'ar' ? 'right' : 'left'}">${d.name}</div>
-                    <div class="drug-btn-unit ltr" style="text-align:${state.lang === 'ar' ? 'right' : 'left'}">${d.unit}</div>
-                  </div>
-                  <div class="row-wrap text-xs">
-                    <span class="fw-bold ${d.stockStatus === 'confirmed' ? 'text-success' : 'text-warning'}">● ${d.stockStatus === 'confirmed' ? t('confirmedTag') : t('assumedTag')}</span>
-                    ${d.pendingDecision ? `<span class="badge tint-warning" style="padding:1px 6px">${t('pendingTag')}</span>` : ''}
-                  </div>
-                </button>
-              `).join('')}
+            <div class="drug-grid-min">
+              ${DRUGS.map(d => {
+                const statusTitle = d.stockStatus === 'confirmed' ? t('confirmedTag') : t('assumedTag');
+                return `
+                  <button type="button" data-drug="${d.id}" class="drug-btn-min ${d.id === drug.id ? 'active' : ''}" title="${d.name} — ${statusTitle}">
+                    <span class="drug-min-name ltr">${d.name}</span>
+                    <span class="drug-dot-wrap">
+                      ${d.pendingDecision ? `<span class="status-pending-q" title="${t('pendingTag')}">؟</span>` : ''}
+                      <span class="status-dot ${d.stockStatus === 'confirmed' ? 'confirmed' : 'assumed'}"></span>
+                    </span>
+                  </button>
+                `;
+              }).join('')}
             </div>
           </section>
 
-          <section class="calc-grid">
-            <div class="card stack-md">
-              <div class="divider-b">
-                <h2 style="margin:0;font-size:1.15rem;text-align:${state.lang === 'ar' ? 'right' : 'left'}" class="ltr">
-                  ${drug.name} <span class="text-xs text-muted" style="font-weight:500">(${drug.altName})</span>
-                </h2>
-                <div class="row-wrap" style="margin-top:8px">
-                  <span class="badge ${drug.stockStatus === 'confirmed' ? 'tint-success text-success' : 'tint-warning text-warning'}">
-                    ${drug.stockStatus === 'confirmed' ? '✓ ' + t('confirmedTag') : '⚠ ' + t('assumedTag')}
-                  </span>
-                  <span class="badge tint-muted mono num">${drug.unit}</span>
-                  ${drug.pendingDecision ? `<span class="badge tint-warning">${t('pendingTag')}</span>` : ''}
+          ${state.calcMode === 'reverse' ? `
+            <section class="calc-grid">
+              <div class="card stack-md">
+                <div class="divider-b">
+                  <h2 style="margin:0;font-size:1.12rem;text-align:${isAr ? 'right' : 'left'}" class="ltr">
+                    ${drug.name} <span class="text-xs text-muted" style="font-weight:500">(${drug.altName})</span>
+                  </h2>
+                  <div class="row-wrap" style="margin-top:6px">
+                    <span class="badge tint-primary mono">${drug.unit}</span>
+                    <span class="text-xs text-muted">${isAr ? 'احسب الجرعة الفعلية من سرنجة متركبة بالفعل' : 'Find the exact dose from a running syringe'}</span>
+                  </div>
                 </div>
-              </div>
 
-              <div class="stack-xs">
-                <span class="section-label">${t('stockLabel')}</span>
-                ${drug.stocks.map(st => `
-                  <label class="stock-option ${st.id === stock.id ? 'active' : ''}">
-                    <input type="radio" name="stock-${drug.id}" value="${st.id}" data-stock="${st.id}" ${st.id === stock.id ? 'checked' : ''} />
-                    <div style="min-width:0;flex:1">
-                      <div class="row-between">
-                        <span class="fw-bold text-sm ltr">${st.label}</span>
-                        <span class="mono text-xs fw-bold text-primary ltr">×${st.factor}</span>
-                      </div>
-                      <div class="text-xs text-muted ltr" style="text-align:${state.lang === 'ar' ? 'right' : 'left'}">${st.subLabel}</div>
-                      <div class="text-xs fw-bold ${st.isConfirmed ? 'text-success' : 'text-warning'}" style="margin-top:2px">
-                        ${state.lang === 'ar' ? st.badgeAr : st.badgeEn}
-                      </div>
+                <div class="stack-xs">
+                  <label for="rev-amount" class="section-label">${isAr ? 'كمية الدواء داخل السرنجة' : 'Drug amount in syringe'}</label>
+                  <div class="row-wrap" style="flex-wrap:nowrap">
+                    <input id="rev-amount" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(rev.amount)}" placeholder="${rev.amountUnit === 'mcg' ? (isAr ? 'مثال: 600' : 'e.g. 600') : (isAr ? 'مثال: 0.6' : 'e.g. 0.6')}" class="input input-lg num" style="flex:1;max-width:200px" />
+                    <div class="size-group ltr" role="group" aria-label="Amount unit">
+                      <button type="button" data-rev-unit="mg" class="size-btn ${rev.amountUnit === 'mg' ? 'active' : ''}">mg</button>
+                      <button type="button" data-rev-unit="mcg" class="size-btn ${rev.amountUnit === 'mcg' ? 'active' : ''}">mcg</button>
                     </div>
-                  </label>
-                `).join('')}
+                  </div>
+                </div>
+
+                <div class="stack-xs">
+                  <label for="rev-vol" class="section-label">${isAr ? 'إجمالي حجم السرنجة (mL)' : 'Total syringe volume (mL)'}</label>
+                  <div class="row-wrap">
+                    <input id="rev-vol" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(rev.vol)}" class="input input-lg num" style="max-width:130px" />
+                    <span class="text-sm fw-extra text-primary ltr">mL</span>
+                    ${[12, 24, 50].map(v => `<button type="button" data-rev-vol="${v}" class="btn-chip num ${Math.abs(parseNum(rev.vol) - v) < 0.01 ? 'active' : ''}">${v} mL</button>`).join('')}
+                  </div>
+                </div>
+
+                <div class="stack-xs">
+                  <label for="rev-rate" class="section-label">${isAr ? 'معدّل المضخة الحالي (mL/hour)' : 'Current pump rate (mL/hour)'}</label>
+                  <div class="row-wrap">
+                    <input id="rev-rate" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(rev.rate)}" class="input input-lg num" style="max-width:130px" />
+                    <span class="text-sm fw-extra text-primary ltr">mL/h</span>
+                  </div>
+                </div>
+
+                ${needsPma ? `
+                  <div class="stack-xs divider-t">
+                    <label for="select-pma" class="section-label">${t('pmaLabel')}</label>
+                    <select id="select-pma" class="select">
+                      <option value="" ${state.pma === '' ? 'selected' : ''}>${t('pmaUnset')}</option>
+                      <option value="lt32" ${state.pma === 'lt32' ? 'selected' : ''}>${t('pmaLt32')}</option>
+                      <option value="32_34" ${state.pma === '32_34' ? 'selected' : ''}>${t('pma3234')}</option>
+                      <option value="ge35" ${state.pma === 'ge35' ? 'selected' : ''}>${t('pmaGe35')}</option>
+                    </select>
+                  </div>
+                ` : ''}
               </div>
 
-              <div class="stack-sm divider-t">
-                <div class="row-between" style="align-items:center">
-                  <label for="input-dose" class="section-label">${t('doseLabel')}</label>
-                  <span class="mono text-xs fw-bold text-primary ltr">${drug.unit}</span>
+              <div id="reverse-output" class="stack-lg sticky-col">
+                ${renderReverseOutputHtml(drug, wt)}
+              </div>
+            </section>
+          ` : `
+            <section class="calc-grid">
+              <div class="card stack-md">
+                <div class="divider-b">
+                  <h2 style="margin:0;font-size:1.12rem;text-align:${isAr ? 'right' : 'left'}" class="ltr">
+                    ${drug.name} <span class="text-xs text-muted" style="font-weight:500">(${drug.altName})</span>
+                  </h2>
+                  <div class="row-wrap" style="margin-top:6px">
+                    <span class="badge ${drug.stockStatus === 'confirmed' ? 'tint-success text-success' : 'tint-warning text-warning'}">
+                      ${drug.stockStatus === 'confirmed' ? '✓ ' + t('confirmedTag') : '⚠ ' + t('assumedTag')}
+                    </span>
+                    <span class="badge tint-muted mono num">${drug.unit}</span>
+                    ${drug.pendingDecision ? `<span class="badge tint-warning">${t('pendingTag')}</span>` : ''}
+                  </div>
                 </div>
-                <div class="row-wrap" style="flex-wrap:nowrap">
-                  <input id="input-dose" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(state.doses[drug.id])}" class="input input-lg num" />
-                  <input id="slider-dose" type="range" class="ltr" min="${drug.sliderMin}" max="${drug.sliderMax}" step="${drug.sliderStep}" value="${Math.min(Math.max(dose || drug.sliderMin, drug.sliderMin), drug.sliderMax)}" style="background:linear-gradient(to right, var(--primary) ${Math.round(((Math.min(Math.max(dose || drug.sliderMin, drug.sliderMin), drug.sliderMax) - drug.sliderMin) / (drug.sliderMax - drug.sliderMin)) * 100)}%, var(--secondary) 0%)" />
+
+                <div class="stack-xs">
+                  <span class="section-label">${t('stockLabel')}</span>
+                  ${drug.stocks.map(st => `
+                    <label class="stock-option ${st.id === stock.id ? 'active' : ''}">
+                      <input type="radio" name="stock-${drug.id}" value="${st.id}" data-stock="${st.id}" ${st.id === stock.id ? 'checked' : ''} />
+                      <div style="min-width:0;flex:1">
+                        <div class="row-between">
+                          <span class="fw-bold text-sm ltr">${st.label}</span>
+                          <span class="mono text-xs fw-bold text-primary ltr">×${st.factor}</span>
+                        </div>
+                        <div class="text-xs text-muted ltr" style="text-align:${isAr ? 'right' : 'left'}">${st.subLabel}</div>
+                        <div class="text-xs fw-bold ${st.isConfirmed ? 'text-success' : 'text-warning'}" style="margin-top:2px">
+                          ${isAr ? st.badgeAr : st.badgeEn}
+                        </div>
+                      </div>
+                    </label>
+                  `).join('')}
                 </div>
-                <div class="row-wrap ltr" style="justify-content:${state.lang === 'ar' ? 'flex-end' : 'flex-start'}">
-                  ${drug.presets.map(p => `<button type="button" data-dose="${p}" class="btn-chip num ${Math.abs(dose - p) < 0.0001 ? 'active' : ''}">${p}</button>`).join('')}
+
+                <div class="stack-sm divider-t">
+                  <div class="row-between" style="align-items:center">
+                    <label for="input-dose" class="section-label">${t('doseLabel')}</label>
+                    <span class="mono text-xs fw-bold text-primary ltr">${drug.unit}</span>
+                  </div>
+                  <div class="row-wrap" style="flex-wrap:nowrap">
+                    <input id="input-dose" type="text" inputmode="decimal" autocomplete="off" autocorrect="off" spellcheck="false" dir="ltr" value="${escapeHtml(state.doses[drug.id])}" class="input input-lg num" />
+                    <input id="slider-dose" type="range" class="ltr" min="${drug.sliderMin}" max="${drug.sliderMax}" step="${drug.sliderStep}" value="${Math.min(Math.max(dose || drug.sliderMin, drug.sliderMin), drug.sliderMax)}" style="background:linear-gradient(to right, var(--primary) ${Math.round(((Math.min(Math.max(dose || drug.sliderMin, drug.sliderMin), drug.sliderMax) - drug.sliderMin) / (drug.sliderMax - drug.sliderMin)) * 100)}%, var(--secondary) 0%)" />
+                  </div>
+                  <div class="row-wrap ltr" style="justify-content:${isAr ? 'flex-end' : 'flex-start'}">
+                    ${drug.presets.map(p => `<button type="button" data-dose="${p}" class="btn-chip num ${Math.abs(dose - p) < 0.0001 ? 'active' : ''}">${p}</button>`).join('')}
+                  </div>
                 </div>
+
+                ${needsPma ? `
+                  <div class="stack-xs divider-t">
+                    <label for="select-pma" class="section-label">${t('pmaLabel')}</label>
+                    <select id="select-pma" class="select">
+                      <option value="" ${state.pma === '' ? 'selected' : ''}>${t('pmaUnset')}</option>
+                      <option value="lt32" ${state.pma === 'lt32' ? 'selected' : ''}>${t('pmaLt32')}</option>
+                      <option value="32_34" ${state.pma === '32_34' ? 'selected' : ''}>${t('pma3234')}</option>
+                      <option value="ge35" ${state.pma === 'ge35' ? 'selected' : ''}>${t('pmaGe35')}</option>
+                    </select>
+                  </div>
+                ` : ''}
+
+                ${drug.pendingDecision ? `<div class="box-soft tint-warning"><strong>⏳ ${t('pendingTag')}:</strong> ${isAr ? drug.pendingNote.ar : drug.pendingNote.en}</div>` : ''}
+                ${drug.trap ? `<div class="box-soft tint-error fw-bold">${isAr ? drug.trap.ar : drug.trap.en}</div>` : ''}
+                ${stock.isIntermediate ? `<div class="box-soft tint-error fw-bold">${t('intermediateWarn')}</div>` : ''}
+
+                <details class="ui-acc" data-detail="chosen" ${det.chosen ? 'open' : ''}>
+                  <summary>
+                    <span>ℹ️ ${isAr ? 'مرجع الجرعة وسبب الاختيار' : 'Dose Rationale &amp; Reference'}</span>
+                    <span class="ui-acc-chev">▾</span>
+                  </summary>
+                  <div class="ui-acc-body text-xs">
+                    <div>${isAr ? drug.chosenDose.ar : drug.chosenDose.en}</div>
+                    <div class="text-muted"><strong style="color:var(--foreground)">${t('rationaleLabel')}</strong> ${isAr ? drug.rationale.ar : drug.rationale.en}</div>
+                  </div>
+                </details>
               </div>
 
-              <div class="box-soft tint-muted stack-xs">
-                <div class="fw-bold">${t('chosenTitle')}</div>
-                <div>${state.lang === 'ar' ? drug.chosenDose.ar : drug.chosenDose.en}</div>
-                <div class="text-muted"><strong style="color:var(--foreground)">${t('rationaleLabel')}</strong> ${state.lang === 'ar' ? drug.rationale.ar : drug.rationale.en}</div>
+              <div id="calc-output" class="stack-lg sticky-col">
+                ${renderCalcOutputHtml(drug, stock, wt, dose)}
               </div>
-
-              ${drug.pendingDecision ? `<div class="box-soft tint-warning"><strong>⏳ ${t('pendingTag')}:</strong> ${state.lang === 'ar' ? drug.pendingNote.ar : drug.pendingNote.en}</div>` : ''}
-              ${drug.trap ? `<div class="box-soft tint-error fw-bold">${state.lang === 'ar' ? drug.trap.ar : drug.trap.en}</div>` : ''}
-              ${stock.isIntermediate ? `<div class="box-soft tint-error fw-bold">${t('intermediateWarn')}</div>` : ''}
-            </div>
-
-            <div id="calc-output" class="stack-lg sticky-col">
-              ${renderCalcOutputHtml(drug, stock, wt, dose)}
-            </div>
-          </section>
+            </section>
+          `}
         </div>
       `;
     }
@@ -2359,12 +2576,7 @@ const I18N = {
       const gramsEl = document.getElementById('weight-grams');
       if (gramsEl) gramsEl.textContent = `(${formatWeightEquiv(wt)})`;
       const wtAlertEl = document.getElementById('weight-alert');
-      if (wtAlertEl) {
-        if (!Number.isFinite(wt) || wt <= 0) wtAlertEl.innerHTML = `<p class="text-xs font-medium text-error mt-1">${t('weightInvalid')}</p>`;
-        else if (wt < 0.3) wtAlertEl.innerHTML = `<p class="text-xs font-medium text-warning mt-1">${t('weightWarnLow')}</p>`;
-        else if (wt > 6.0) wtAlertEl.innerHTML = `<p class="text-xs font-medium text-error mt-1">${t('weightWarnHigh')}</p>`;
-        else wtAlertEl.innerHTML = '';
-      }
+      if (wtAlertEl) wtAlertEl.innerHTML = wtAlertHtml(wt);
       document.querySelectorAll('[data-wt]').forEach(btn => btn.classList.toggle('active', Math.abs(parseNum(state.weight) - Number(btn.dataset.wt)) < 0.001));
       const out = document.getElementById('fluids-output');
       if (out) {
@@ -3146,6 +3358,43 @@ const I18N = {
       });
       const printBtn = document.getElementById('btn-print');
       if (printBtn) printBtn.addEventListener('click', () => window.print());
+      document.querySelectorAll('#calc-output details[data-detail]').forEach(el => {
+        el.addEventListener('toggle', () => {
+          state.uiDetails = state.uiDetails || {};
+          state.uiDetails[el.dataset.detail] = el.open;
+        });
+      });
+    }
+
+    function bindReverseOutputEvents() {
+      const btn = document.getElementById('btn-rev-to-fwd');
+      if (btn) btn.addEventListener('click', () => {
+        const drug = getDrug();
+        const wt = getWeightKg();
+        const r = computeReverseDose(drug, wt);
+        if (!r.valid || r.dose <= 0) return;
+        state.doses[drug.id] = Number(formatRevDose(r.dose, drug.unitType));
+        state.calcMode = 'forward';
+        resetChecks();
+        render();
+        showToast(state.lang === 'ar'
+          ? `تم تحويل الجرعة ${formatRevDose(r.dose, drug.unitType)} ${drug.unit} لتحضير 24 mL`
+          : `Converted ${formatRevDose(r.dose, drug.unitType)} ${drug.unit} to 24 mL prep`);
+      });
+    }
+
+    function updateReverseLive() {
+      const drug = getDrug();
+      const wt = getWeightKg();
+      const gramsEl = document.getElementById('weight-grams');
+      if (gramsEl) gramsEl.textContent = `(${formatWeightEquiv(wt)})`;
+      const wtAlertEl = document.getElementById('weight-alert');
+      if (wtAlertEl) wtAlertEl.innerHTML = wtAlertHtml(wt);
+      const out = document.getElementById('reverse-output');
+      if (out) {
+        out.innerHTML = renderReverseOutputHtml(drug, wt);
+        bindReverseOutputEvents();
+      }
     }
 
     function updateCalcLive() {
@@ -3220,9 +3469,17 @@ const I18N = {
       if (wtInput) wtInput.addEventListener('input', (e) => {
         state.weight = e.target.value;
         resetChecks();
-        if (state.tab === 'calc') updateCalcLive();
-        else if (state.tab === 'fluids') { if (state.ext.fluidsSub === 'main') updateFluidsLive(); else if (state.ext.fluidsSub === 'tpn') { const o = document.getElementById('tpn-out'); if (o) o.innerHTML = renderTpnOut(); const ge = document.getElementById('weight-grams'); if (ge) ge.textContent = `(${formatWeightEquiv(getWeightKg())})`; } else if (state.ext.fluidsSub === 'uop') { const o = document.getElementById('uop-out'); if (o) o.innerHTML = renderUopOut(); const ge = document.getElementById('weight-grams'); if (ge) ge.textContent = `(${formatWeightEquiv(getWeightKg())})`; } }
-        else if (state.tab === 'sheet') updateSheetLive();
+        if (state.tab === 'calc') {
+          if (state.calcMode === 'reverse') updateReverseLive();
+          else updateCalcLive();
+        } else if (state.tab === 'fluids') {
+          if (state.ext.fluidsSub === 'main') updateFluidsLive();
+          else if (state.ext.fluidsSub === 'tpn') { const o = document.getElementById('tpn-out'); if (o) o.innerHTML = renderTpnOut(); const ge = document.getElementById('weight-grams'); if (ge) ge.textContent = `(${formatWeightEquiv(getWeightKg())})`; const wa = document.getElementById('weight-alert'); if (wa) wa.innerHTML = wtAlertHtml(getWeightKg()); }
+          else if (state.ext.fluidsSub === 'uop') { const o = document.getElementById('uop-out'); if (o) o.innerHTML = renderUopOut(); const ge = document.getElementById('weight-grams'); if (ge) ge.textContent = `(${formatWeightEquiv(getWeightKg())})`; const wa = document.getElementById('weight-alert'); if (wa) wa.innerHTML = wtAlertHtml(getWeightKg()); }
+        } else if (state.tab === 'sheet') {
+          if (state.ext.sheetSub === 'resus') { render('input-weight'); }
+          else updateSheetLive();
+        }
       });
       document.querySelectorAll('[data-wt-unit]').forEach(btn => btn.addEventListener('click', () => {
         const next = btn.dataset.wtUnit;
@@ -3244,15 +3501,63 @@ const I18N = {
       if (pmaSel) pmaSel.addEventListener('change', (e) => {
         state.pma = e.target.value;
         resetChecks();
-        if (state.tab === 'calc') updateCalcLive();
-        else render();
+        if (state.tab === 'calc') {
+          if (state.calcMode === 'reverse') updateReverseLive();
+          else updateCalcLive();
+        } else render();
       });
+      document.querySelectorAll('[data-calc-mode]').forEach(btn => btn.addEventListener('click', () => {
+        state.calcMode = btn.dataset.calcMode;
+        if (state.calcMode === 'reverse') {
+          state.reverse = state.reverse || { amount: '', amountUnit: getDefaultRevUnit(getDrug()), vol: '24', rate: '1' };
+        }
+        render();
+      }));
       document.querySelectorAll('[data-drug]').forEach(btn => btn.addEventListener('click', () => {
         state.drugId = btn.dataset.drug;
         state.altMode = 'std';
+        if (state.reverse) state.reverse.amountUnit = getDefaultRevUnit(getDrug());
         resetChecks();
         render();
       }));
+      document.querySelectorAll('details[data-detail]').forEach(el => {
+        if (el.closest('#calc-output')) return;
+        el.addEventListener('toggle', () => {
+          state.uiDetails = state.uiDetails || {};
+          state.uiDetails[el.dataset.detail] = el.open;
+        });
+      });
+      const revAmt = document.getElementById('rev-amount');
+      if (revAmt) revAmt.addEventListener('input', (e) => {
+        state.reverse.amount = e.target.value;
+        updateReverseLive();
+      });
+      document.querySelectorAll('[data-rev-unit]').forEach(btn => btn.addEventListener('click', () => {
+        state.reverse.amountUnit = btn.dataset.revUnit;
+        document.querySelectorAll('[data-rev-unit]').forEach(b => b.classList.toggle('active', b.dataset.revUnit === state.reverse.amountUnit));
+        const inp = document.getElementById('rev-amount');
+        if (inp) inp.placeholder = state.reverse.amountUnit === 'mcg' ? (state.lang === 'ar' ? 'مثال: 600' : 'e.g. 600') : (state.lang === 'ar' ? 'مثال: 0.6' : 'e.g. 0.6');
+        updateReverseLive();
+      }));
+      const revVol = document.getElementById('rev-vol');
+      if (revVol) revVol.addEventListener('input', (e) => {
+        state.reverse.vol = e.target.value;
+        document.querySelectorAll('[data-rev-vol]').forEach(b => b.classList.toggle('active', Math.abs(parseNum(state.reverse.vol) - Number(b.dataset.revVol)) < 0.01));
+        updateReverseLive();
+      });
+      document.querySelectorAll('[data-rev-vol]').forEach(btn => btn.addEventListener('click', () => {
+        state.reverse.vol = btn.dataset.revVol;
+        const inp = document.getElementById('rev-vol');
+        if (inp) inp.value = btn.dataset.revVol;
+        document.querySelectorAll('[data-rev-vol]').forEach(b => b.classList.toggle('active', b.dataset.revVol === btn.dataset.revVol));
+        updateReverseLive();
+      }));
+      const revRate = document.getElementById('rev-rate');
+      if (revRate) revRate.addEventListener('input', (e) => {
+        state.reverse.rate = e.target.value;
+        updateReverseLive();
+      });
+      bindReverseOutputEvents();
       document.querySelectorAll('[data-stock]').forEach(r => r.addEventListener('change', () => {
         state.stockIds[state.drugId] = r.dataset.stock;
         resetChecks();
@@ -3378,7 +3683,12 @@ const I18N = {
       }
     }
 
-    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+    document.addEventListener('click', (e) => {
+      const dm = document.getElementById('display-menu');
+      if (dm && dm.open && !dm.contains(e.target)) dm.open = false;
+    });
+
+        if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
     }
 
