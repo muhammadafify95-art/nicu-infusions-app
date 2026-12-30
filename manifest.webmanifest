@@ -1,0 +1,41 @@
+{
+  "name": "NICU Fluids, Electrolytes & Infusions Calculator",
+  "short_name": "NICU App",
+  "description": "Offline bilingual (AR/EN) NICU continuous infusions, fluids, electrolytes, advancing feeds, dextrose mixing, calories/TPN, UOP, and NRP reference calculator (v7 DRAFT).",
+  "id": "./",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f9fb",
+  "theme_color": "#0e7c86",
+  "lang": "ar",
+  "dir": "rtl",
+  "categories": ["medical", "utilities"],
+  "icons": [
+    {
+      "src": "./icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icon-maskable-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

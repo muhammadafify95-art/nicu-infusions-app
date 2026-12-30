@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-size="large">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>حاسبة سوائل وإلكتروليت وتسريبات حديثي الولادة | NICU Fluids &amp; Infusions</title>
+  <meta name="description" content="حاسبة أوفلاين ثنائية اللغة (عربي/إنجليزي) لسوائل وإلكتروليت وتغذية وتسريبات وحدة حديثي الولادة (NICU v7) — DRAFT للمراجعة الصيدلانية المحلية." />
+  <meta name="theme-color" content="#0e7c86" />
+  <meta name="color-scheme" content="light dark" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="NICU App" />
+  <link rel="manifest" href="./manifest.webmanifest" />
+  <link rel="icon" href="./icon.svg" type="image/svg+xml" />
+  <link rel="icon" href="./icon-192.png" sizes="192x192" type="image/png" />
+  <link rel="apple-touch-icon" href="./apple-touch-icon.png" sizes="180x180" />
+  <script>
+    (function () {
+      try {
+        var root = document.documentElement;
+        var theme = localStorage.getItem('nicu_theme') || 'light';
+        var lang = localStorage.getItem('nicu_lang') || 'ar';
+        var size = localStorage.getItem('nicu_size') || 'large';
+        if (theme === 'dark') root.classList.add('dark');
+        else root.classList.remove('dark');
+        root.lang = lang === 'en' ? 'en' : 'ar';
+        root.dir = lang === 'en' ? 'ltr' : 'rtl';
+        root.setAttribute('data-size', ['normal', 'large', 'xlarge'].indexOf(size) !== -1 ? size : 'large');
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div id="app" class="app-shell"></div>
+  <div id="toast" class="toast hidden no-print" role="status" aria-live="polite"></div>
+  <noscript>
+    <div style="max-width:600px;margin:40px auto;padding:20px;border:1px solid #d5e4ea;border-radius:16px;background:#fff;color:#122830;font-family:system-ui,sans-serif;text-align:center;">
+      يتطلب هذا التطبيق تفعيل JavaScript للعمل. | Please enable JavaScript to use the NICU calculator.
+    </div>
+  </noscript>
+  <script src="./app.js"></script>
+  <script>
+    (function () {
+      if (!('serviceWorker' in navigator)) return;
+      document.addEventListener('visibilitychange', function () {
+        if (document.visibilityState === 'visible' && navigator.onLine) {
+          navigator.serviceWorker.getRegistration('./sw.js').then(function (reg) {
+            if (reg) reg.update().catch(function () {});
+          }).catch(function () {});
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
