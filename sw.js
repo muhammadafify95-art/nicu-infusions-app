@@ -1,4 +1,4 @@
-const CACHE_NAME = 'nicu-infusions-v8-cache-5';
+const CACHE_NAME = 'nicu-infusions-v8-cache-6';
 const PRECACHE_ASSETS = [
   './',
   './index.html',

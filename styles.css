@@ -1237,3 +1237,186 @@ html[data-size] .kpi-grid-3 .kpi-value {
   letter-spacing: -0.02em;
 }
 
+
+/* === v8.2 Fluids Streamlining & Missing Utility Rules === */
+.app-shell { gap: 12px; padding: 14px 12px 36px; }
+@media (min-width: 640px) { .app-shell { padding: 16px 18px 40px; gap: 14px; } }
+@media (min-width: 1024px) { .app-shell { padding: 18px 24px 44px; gap: 16px; } }
+
+/* Sleeker sub-tabs bar */
+.sub-tabs-nav {
+  padding: 4px;
+  gap: 4px;
+  border-radius: 14px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (min-width: 640px) {
+  .sub-tabs-nav { display: flex; flex-wrap: nowrap; }
+}
+html[data-size] .sub-tab-btn {
+  min-height: 36px;
+  padding: 6px 10px;
+  font-size: 12.5px;
+  border-radius: 10px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Keep weight label & input snug together on desktop (no 750px white desert) */
+.weight-card-compact { padding: 10px 14px !important; }
+.weight-row-compact {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px 14px;
+}
+.weight-input-cluster {
+  justify-content: flex-start;
+  flex: 0 1 auto;
+}
+@media (max-width: 480px) {
+  .weight-input-cluster { width: 100%; justify-content: space-between; }
+}
+
+/* Fluids compact, aligned layout system */
+.fl-card { padding: 14px 15px !important; }
+.fl-card-title { margin: 0; font-size: 14px; font-weight: 800; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.fl-section-divider { padding-top: 10px; border-top: 1px solid var(--card-border); }
+.fl-chip-row { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; }
+html[data-size] .fl-chip-sm {
+  min-height: 30px;
+  padding: 3px 9px;
+  font-size: 12px;
+  border-radius: 9px;
+}
+.fl-inline-field {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+.fl-form-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 10px;
+  font-size: 12.5px;
+}
+.fl-form-row > label { min-width: 132px; font-weight: 700; color: var(--foreground); }
+@media (max-width: 480px) {
+  .fl-form-row { justify-content: space-between; }
+  .fl-form-row > label { min-width: 0; }
+}
+.fl-inp { width: 78px; min-height: 36px; padding: 5px 9px; border-radius: 10px; border: 1.5px solid var(--border); background: var(--background); color: var(--foreground); font-size: 14px; font-weight: 800; }
+.fl-inp-lg { width: 92px; min-height: 40px; font-size: 16.5px; }
+.fl-sel { min-height: 34px; padding: 4px 8px; border-radius: 9px; border: 1px solid var(--border); background: var(--background); color: var(--foreground); font-size: 12px; font-weight: 600; max-width: 100%; }
+
+/* Fix mobile overflow on active continuous infusion pills */
+.fl-inf-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; }
+.fl-inf-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 8px;
+  border-radius: 11px;
+  border: 1px solid var(--card-border);
+  background: var(--background);
+  font-size: 11.5px;
+  cursor: pointer;
+  min-width: 0;
+  overflow: hidden;
+}
+.fl-inf-item.active { background: var(--primary-bg); border-color: var(--primary); }
+.fl-inf-item input { width: 15px; height: 15px; accent-color: var(--primary); flex-shrink: 0; margin: 0; }
+.fl-inf-name { min-width: 0; flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 800; font-size: 11px; }
+.fl-inf-vol { font-size: 10.5px; font-weight: 700; color: var(--muted-foreground); white-space: nowrap; flex-shrink: 0; }
+
+/* Budget bar & colored legend swatches */
+.fl-budget-wrap { display: flex; flex-direction: column; gap: 7px; }
+.fl-budget-bar { width: 100%; height: 14px; border-radius: 9999px; overflow: hidden; display: flex; border: 1px solid var(--border); background: var(--background); }
+.fl-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 11.5px; color: var(--muted-foreground); }
+.fl-legend-item { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+.fl-legend-item strong { color: var(--foreground); }
+.fl-swatch { width: 9px; height: 9px; border-radius: 3px; flex-shrink: 0; display: inline-block; }
+
+/* Compact KPI & metrics inside Fluids output */
+.fl-kpi-val { font-size: calc(1.38rem * var(--font-scale)); font-weight: 900; line-height: 1.15; white-space: nowrap; }
+.fl-kpi-unit { font-size: 12px; font-weight: 700; }
+.fl-kpi-sub { font-size: 11px; color: var(--muted-foreground); margin-top: 2px; line-height: 1.25; }
+.fl-metric-box { padding: 8px 9px; border-radius: 12px; background: var(--muted-bg); text-align: center; }
+.fl-metric-lbl { font-size: 11px; color: var(--muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fl-metric-val { font-size: 13.5px; font-weight: 800; margin-top: 2px; white-space: nowrap; }
+
+.fl-recipe-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 5px 0; border-bottom: 1px solid var(--card-border); font-size: 12.5px; }
+.fl-recipe-row strong { white-space: nowrap; flex-shrink: 0; }
+
+/* Compact electrolyte block */
+.fl-elec-block { display: flex; flex-direction: column; gap: 6px; padding-bottom: 10px; border-bottom: 1px solid var(--card-border); font-size: 12.5px; }
+.fl-elec-block:last-child { padding-bottom: 0; border-bottom: none; }
+.fl-elec-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 6px; }
+.fl-elec-top strong { font-size: 13px; }
+.fl-elec-top .fl-sel { max-width: 100%; min-width: 0; }
+@media (max-width: 480px) {
+  .fl-inf-item { padding: 6px 6px; gap: 4px; }
+  .fl-inf-name { font-size: 10.5px; }
+  .fl-inf-vol { font-size: 10px; }
+}
+
+/* Utility parity rules for Resus / Beds / Unit Setup / DexMix / TPN / UOP */
+.flex { display: flex; }
+.inline-flex { display: inline-flex; }
+.flex-wrap { flex-wrap: wrap; }
+.flex-1 { flex: 1; }
+.shrink-0 { flex-shrink: 0; }
+.items-center { align-items: center; }
+.min-w-0 { min-width: 0; }
+.block { display: block; }
+.w-full { width: 100%; }
+.truncate { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.overflow-hidden { overflow: hidden; }
+.cursor-pointer { cursor: pointer; }
+.grid { display: grid; }
+.grid-cols-1 { grid-template-columns: minmax(0, 1fr); }
+@media (min-width: 640px) { .sm\:grid-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (min-width: 1024px) { .lg\:grid-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+.gap-1\.5 { gap: 6px; }
+.gap-2 { gap: 8px; }
+.gap-3 { gap: 12px; }
+.gap-x-4 { column-gap: 16px; }
+.gap-y-1 { row-gap: 4px; }
+.space-y-1 > * + * { margin-top: 4px; }
+.space-y-1\.5 > * + * { margin-top: 6px; }
+.space-y-2 > * + * { margin-top: 8px; }
+.space-y-2\.5 > * + * { margin-top: 10px; }
+.space-y-3 > * + * { margin-top: 12px; }
+.space-y-4 > * + * { margin-top: 16px; }
+.p-0\.5 { padding: 2px; }
+.p-2\.5 { padding: 10px; }
+.pt-2 { padding-top: 8px; }
+.pb-3 { padding-bottom: 12px; }
+.mt-0\.5 { margin-top: 2px; }
+.mt-1 { margin-top: 4px; }
+.border { border: 1px solid var(--card-border); }
+.border-t { border-top: 1px solid var(--card-border); }
+.border-b { border-bottom: 1px solid var(--card-border); }
+.rounded-sm { border-radius: 4px; }
+.rounded-lg { border-radius: 10px; }
+.rounded-xl { border-radius: 14px; }
+.rounded-full { border-radius: 9999px; }
+.w-2\.5 { width: 10px; }
+.h-2\.5 { height: 10px; }
+.w-4 { width: 16px; }
+.h-4 { height: 16px; }
+.h-5 { height: 18px; }
+.font-semibold { font-weight: 600; }
+.font-bold { font-weight: 700; }
+.font-extrabold { font-weight: 800; }
+.text-base { font-size: 15px; }
+.text-xl { font-size: 1.2rem; }
+.text-2xl { font-size: 1.45rem; }
+.text-3xl { font-size: 1.75rem; }
+.leading-snug { line-height: 1.35; }
+.leading-relaxed { line-height: 1.55; }

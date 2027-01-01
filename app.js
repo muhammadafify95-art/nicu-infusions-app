@@ -2157,18 +2157,18 @@ const I18N = {
       const pIv = c.ivPositive ? pct(c.ivRemMlDay) : 0;
       const isAr = state.lang === 'ar';
       return `
-        <div class="space-y-2">
+        <div class="fl-budget-wrap">
           <div class="fl-budget-bar">
             ${pFeed > 0 ? `<div style="width:${pFeed}%;background:#10b981" title="Feeds"></div>` : ''}
             ${pInf > 0 ? `<div style="width:${pInf}%;background:#f59e0b" title="Infusions"></div>` : ''}
             ${pOth > 0 ? `<div style="width:${pOth}%;background:#6366f1" title="Other IV"></div>` : ''}
             ${pIv > 0 ? `<div style="width:${pIv}%;background:var(--primary)" title="Maintenance IV"></div>` : ''}
           </div>
-          <div class="flex flex-wrap gap-x-4 gap-y-1 text-xs text-muted">
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#10b981"></span>${isAr ? 'رضعات:' : 'Feeds:'} <strong class="num text-[var(--foreground)]">${c.feedsMlDay.toFixed(1)} mL</strong></span>
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#f59e0b"></span>${isAr ? 'تسريبات:' : 'Infusions:'} <strong class="num text-[var(--foreground)]">${c.infMlDay.toFixed(1)} mL</strong></span>
-            ${c.otherMlDay > 0 ? `<span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:#6366f1"></span>${isAr ? 'أخرى:' : 'Other:'} <strong class="num text-[var(--foreground)]">${c.otherMlDay.toFixed(1)} mL</strong></span>` : ''}
-            <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-sm" style="background:var(--primary)"></span>${isAr ? 'محلول أساسي:' : 'Maint IV:'} <strong class="num text-[var(--foreground)]">${c.ivPositive ? c.ivRemMlDay.toFixed(1) : '0'} mL</strong></span>
+          <div class="fl-legend">
+            <span class="fl-legend-item"><span class="fl-swatch" style="background:#10b981"></span>${isAr ? 'رضعات' : 'Feeds'}: <strong class="num">${c.feedsMlDay.toFixed(1)}</strong></span>
+            <span class="fl-legend-item"><span class="fl-swatch" style="background:#f59e0b"></span>${isAr ? 'تسريبات' : 'Inf.'}: <strong class="num">${c.infMlDay.toFixed(1)}</strong></span>
+            ${c.otherMlDay > 0 ? `<span class="fl-legend-item"><span class="fl-swatch" style="background:#6366f1"></span>${isAr ? 'أخرى' : 'Other'}: <strong class="num">${c.otherMlDay.toFixed(1)}</strong></span>` : ''}
+            <span class="fl-legend-item"><span class="fl-swatch" style="background:var(--primary)"></span>${isAr ? 'محلول IV' : 'Maint IV'}: <strong class="num">${c.ivPositive ? c.ivRemMlDay.toFixed(1) : '0'} mL</strong></span>
           </div>
         </div>
       `;
@@ -2182,18 +2182,18 @@ const I18N = {
       const tdfPerHr = c.goalValid ? (c.tdf / 24) : NaN;
       return `
         <div class="box-soft tint-muted stack-xs text-xs" id="fl-feed-sched-inner">
-          <div class="fw-bold">📅 ${isAr ? 'جدول زيادة الرضعات خلال اليوم (24 ساعة)' : '24-Hour Advancing Feed Schedule'}</div>
-          <div class="fl-row">
-            ${fs.groups.map(g => `<span class="badge tint-muted num">${g.startH}–${g.endH}h: <strong class="text-primary">${Number(g.vol.toFixed(2))} mL</strong> × ${g.count} = ${Number((g.vol * g.count).toFixed(1))} mL</span>`).join('')}
+          <div class="fw-bold">📅 ${isAr ? 'جدول تدرج الرضعات (24 ساعة)' : '24h Advancing Feed Schedule'}</div>
+          <div class="fl-chip-row">
+            ${fs.groups.map(g => `<span class="badge tint-muted num">${g.startH}–${g.endH}h: <strong class="text-primary">${Number(g.vol.toFixed(2))} mL</strong> × ${g.count}</span>`).join('')}
           </div>
           <div class="text-muted">
-            ${isAr ? 'إجمالي 24 س:' : '24h total:'} <strong class="num">${c.feedsMlDay.toFixed(1)} mL</strong>${c.wtValid ? ` (<span class="num">${(c.feedsMlDay / c.wt).toFixed(1)} mL/kg/d</span>)` : ''}
-            • ${isAr ? 'بداية اليوم التالي:' : 'Next day start:'} <strong class="num text-success">${Number(fs.nextDayStart.toFixed(2))} mL</strong>
+            ${isAr ? 'الإجمالي:' : 'Total:'} <strong class="num">${c.feedsMlDay.toFixed(1)} mL</strong>${c.wtValid ? ` (<span class="num">${(c.feedsMlDay / c.wt).toFixed(1)} mL/kg/d</span>)` : ''}
+            • ${isAr ? 'بداية الغد:' : 'Next day:'} <strong class="num text-success">${Number(fs.nextDayStart.toFixed(2))} mL</strong>
           </div>
           ${c.goalValid ? `
-            <div class="divider-t" style="padding-top:6px">
-              <strong>${isAr ? 'معدل المحلول الوريدي حسب الفترة (لثبات TDF):' : 'IV rate per period (constant TDF):'}</strong>
-              <div class="fl-row" style="margin-top:4px">
+            <div class="fl-section-divider">
+              <strong>${isAr ? 'معدل IV بكل فترة (لثبات TDF):' : 'IV rate per period:'}</strong>
+              <div class="fl-chip-row" style="margin-top:4px">
                 ${fs.groups.map(g => {
                   const ivP = (tdfPerHr * g.hours) - (g.vol * g.count) - (fixedPerHr * g.hours);
                   const rateP = ivP / g.hours;
@@ -2212,113 +2212,112 @@ const I18N = {
       const dexDiluted = c.ivPositive && c.totalElecMl24 > 0 && Math.abs(c.dexBase - c.dexActualPct) >= 0.4;
 
       const girAlert = (!c.ivPositive || !c.dexValid) ? ''
-        : c.girActual > 12 ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `معدل الجلوكوز GIR مرتفع (${c.girActual.toFixed(2)} mg/kg/min > 12) — راجع فرط الإنسولين أو خفّض التركيز/المعدل.` : `High GIR (${c.girActual.toFixed(2)} mg/kg/min > 12) — evaluate hyperinsulinism / consultant review.`}</div>`
-        : c.girActual < 4 && c.girActual > 0 ? `<div class="box-soft tint-warning text-xs">⚠️ ${isAr ? `معدل الجلوكوز GIR منخفض (${c.girActual.toFixed(2)} mg/kg/min < 4) — راقب سكر الدم (البدء المعتاد ~4–6 mg/kg/min).` : `Low GIR (${c.girActual.toFixed(2)} mg/kg/min < 4) — monitor blood glucose (usual start ~4–6).`}</div>`
+        : c.girActual > 12 ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `GIR مرتفع (${c.girActual.toFixed(2)} > 12 mg/kg/min) — راجع فرط الإنسولين.` : `High GIR (${c.girActual.toFixed(2)} > 12 mg/kg/min).`}</div>`
+        : c.girActual < 4 && c.girActual > 0 ? `<div class="box-soft tint-warning text-xs">⚠️ ${isAr ? `GIR منخفض (${c.girActual.toFixed(2)} < 4 mg/kg/min) — راقب السكر.` : `Low GIR (${c.girActual.toFixed(2)} < 4 mg/kg/min).`}</div>`
         : '';
 
-      const dexCentralAlert = c.dexBase > 12.5 ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `تركيز جلوكوز ${c.dexBase}% أعلى من 12.5% — يتطلب خطاً وريدياً مركزياً (Central Line)!` : `Dextrose ${c.dexBase}% exceeds 12.5% — requires Central Line access!`}</div>` : '';
+      const dexCentralAlert = c.dexBase > 12.5 ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `جلوكوز ${c.dexBase}% > 12.5% — يتطلب خطاً مركزياً (Central Line)!` : `Dextrose ${c.dexBase}% > 12.5% — requires Central Line!`}</div>` : '';
 
-      const kAlert = c.kMeqL > 80 ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `تركيز البوتاسيوم ${c.kMeqL.toFixed(1)} mEq/L خطير (>80 mEq/L) — لا تُحضّر بدون مراجعة فورية ومراقبة قلبية وخط مركزي!` : `Critical K⁺ conc (${c.kMeqL.toFixed(1)} mEq/L > 80) — extreme arrhythmia risk!`}</div>`
-        : c.kMeqL > 40 ? `<div class="box-soft tint-warning fw-bold text-xs">⚠️ ${isAr ? `تركيز البوتاسيوم ${c.kMeqL.toFixed(1)} mEq/L أعلى من الحد الطرفي المعتاد (40 mEq/L) — يلزم خط مركزي ومراقبة قلبية.` : `K⁺ conc (${c.kMeqL.toFixed(1)} mEq/L > 40) exceeds usual peripheral limit — central line &amp; ECG monitoring required.`}</div>`
+      const kAlert = c.kMeqL > 80 ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `تركيز K⁺ خطير (${c.kMeqL.toFixed(1)} mEq/L > 80) — خطر اضطراب نظم القلب!` : `Critical K⁺ (${c.kMeqL.toFixed(1)} mEq/L > 80)!`}</div>`
+        : c.kMeqL > 40 ? `<div class="box-soft tint-warning fw-bold text-xs">⚠️ ${isAr ? `تركيز K⁺ مرتفع (${c.kMeqL.toFixed(1)} mEq/L > 40) — يلزم خط مركزي ومراقبة ECG.` : `K⁺ (${c.kMeqL.toFixed(1)} mEq/L > 40) — central line &amp; ECG required.`}</div>`
         : '';
 
       return `
-        ${c.ivOverflow ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `مجموع الرضعات والتسريبات (${(c.feedsMlDay + c.infMlDay + c.otherMlDay).toFixed(1)} mL/day) يتجاوز إجمالي السوائل المطلوب (${c.tdf.toFixed(1)} mL/day) بمقدار ${Math.abs(c.ivRemMlDay).toFixed(1)} mL!` : `Feeds + infusions + other (${(c.feedsMlDay + c.infMlDay + c.otherMlDay).toFixed(1)} mL/day) exceed total fluid goal (${c.tdf.toFixed(1)} mL/day) by ${Math.abs(c.ivRemMlDay).toFixed(1)} mL!`}</div>` : ''}
+        ${c.ivOverflow ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `الرضعات والتسريبات (${(c.feedsMlDay + c.infMlDay + c.otherMlDay).toFixed(1)} mL/d) تتجاوز TDF (${c.tdf.toFixed(1)} mL/d) بمقدار ${Math.abs(c.ivRemMlDay).toFixed(1)} mL!` : `Deductions (${(c.feedsMlDay + c.infMlDay + c.otherMlDay).toFixed(1)}) exceed TDF (${c.tdf.toFixed(1)}) by ${Math.abs(c.ivRemMlDay).toFixed(1)} mL!`}</div>` : ''}
         ${dexCentralAlert}
         ${girAlert}
         ${kAlert}
-        ${c.elecExceedsIv ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `حجم محاليل الإلكتروليت (${c.totalElecMl24.toFixed(1)} mL) أكبر من باقي المحلول الوريدي (${c.ivRemMlDay.toFixed(1)} mL) — اختر أمبولات أكثر تركيزاً!` : `Electrolyte volume (${c.totalElecMl24.toFixed(1)} mL) exceeds remaining IV fluid (${c.ivRemMlDay.toFixed(1)} mL) — use more concentrated stocks!`}</div>` : ''}
+        ${c.elecExceedsIv ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `حجم الإلكتروليت (${c.totalElecMl24.toFixed(1)} mL) أكبر من المحلول المتبقي (${c.ivRemMlDay.toFixed(1)} mL) — اختر أمبولات أركز!` : `Electrolyte vol (${c.totalElecMl24.toFixed(1)} mL) exceeds IV fluid (${c.ivRemMlDay.toFixed(1)} mL)!`}</div>` : ''}
 
-        <!-- Main Daily Fluids Summary Card -->
-        <div class="card stack-md">
+        <div class="card fl-card stack-sm">
           <div class="fl-grid-2">
-            <div class="kpi-box tint-muted">
-              <div class="text-xs font-semibold text-muted">${isAr ? 'إجمالي السوائل اليومي (TDF)' : 'Total Daily Fluid (TDF)'}</div>
-              <div class="kpi-value num">${c.goalValid ? `${c.tdf.toFixed(1)} <span class="text-sm font-semibold">mL/d</span>` : '—'}</div>
-              <div class="text-xs text-muted num mt-0.5">${c.goalValid ? `${(c.tdf / 24).toFixed(2)} mL/h total` : ''}</div>
+            <div class="kpi-box ${c.ivOverflow ? 'tint-error' : 'tint-primary'}" style="padding:11px 10px;text-align:center">
+              <div class="text-xs font-semibold text-muted">${isAr ? 'معدل المحلول (IV)' : 'Maint IV Rate'}</div>
+              <div class="fl-kpi-val num ${c.ivOverflow ? 'text-error' : 'text-primary'}">${c.goalValid ? (c.ivPositive ? `${c.ivRateHr.toFixed(2)} <span class="fl-kpi-unit">mL/h</span>` : `0 <span class="fl-kpi-unit">mL/h</span>`) : '—'}</div>
+              <div class="fl-kpi-sub num">${c.ivPositive ? `${c.ivRemMlDay.toFixed(1)} mL/d (${(c.ivRemMlDay / c.wt).toFixed(0)}/kg)` : ''}</div>
             </div>
-            <div class="kpi-box ${c.ivOverflow ? 'tint-error' : 'tint-primary'}">
-              <div class="text-xs font-semibold text-muted">${isAr ? 'معدل المحلول الأساسي (IV)' : 'Maintenance IV Rate'}</div>
-              <div class="kpi-value num ${c.ivOverflow ? 'text-error' : 'text-primary'}">${c.goalValid ? (c.ivPositive ? `${c.ivRateHr.toFixed(2)} <span class="text-sm font-semibold">mL/h</span>` : '0 <span class="text-sm font-semibold">mL/h</span>') : '—'}</div>
-              <div class="text-xs text-muted num mt-0.5">${c.ivPositive ? `${c.ivRemMlDay.toFixed(1)} mL/day (${(c.ivRemMlDay / c.wt).toFixed(1)} mL/kg/d)` : ''}</div>
+            <div class="kpi-box tint-muted" style="padding:11px 10px;text-align:center">
+              <div class="text-xs font-semibold text-muted">${isAr ? 'الإجمالي (TDF)' : 'Total Fluid (TDF)'}</div>
+              <div class="fl-kpi-val num">${c.goalValid ? `${c.tdf.toFixed(1)} <span class="fl-kpi-unit">mL/d</span>` : '—'}</div>
+              <div class="fl-kpi-sub num">${c.goalValid ? `${(c.tdf / 24).toFixed(2)} mL/h` : ''}</div>
             </div>
           </div>
 
           ${renderFluidBudgetBar(c)}
           ${renderFeedScheduleHtml(c)}
 
-          <!-- GIR & Bag Concentration Highlights -->
-          <div class="fl-grid-4 divider-t">
-            <div class="fact-box tint-muted">
-              <div class="text-muted">${isAr ? 'GIR الفعلي' : 'Actual GIR'}</div>
-              <div class="fw-extra text-primary num" style="font-size:1.15rem">${c.ivPositive && !c.elecExceedsIv ? c.girActual.toFixed(2) : '—'}</div>
-              <div class="text-[0.7rem] text-muted ltr">mg/kg/min</div>
+          <div class="fl-grid-4 fl-section-divider">
+            <div class="fl-metric-box">
+              <div class="fl-metric-lbl">${isAr ? 'GIR الفعلي' : 'Actual GIR'}</div>
+              <div class="fl-metric-val text-primary num">${c.ivPositive && !c.elecExceedsIv ? c.girActual.toFixed(2) : '—'}</div>
+              <div class="text-xs text-muted ltr">mg/kg/min</div>
             </div>
-            <div class="fact-box tint-muted">
-              <div class="text-muted">${isAr ? 'تركيز الجلوكوز الفعلي' : 'Actual Dex %'}</div>
-              <div class="fw-extra num ${dexDiluted ? 'text-warning' : ''}" style="font-size:1.15rem">${c.ivPositive && !c.elecExceedsIv ? `${c.dexActualPct.toFixed(1)}%` : '—'}</div>
-              <div class="text-[0.7rem] text-muted num">${dexDiluted ? (isAr ? `كان ${c.dexBase}%` : `was ${c.dexBase}%`) : (isAr ? 'أساس' : 'base')}</div>
+            <div class="fl-metric-box">
+              <div class="fl-metric-lbl">${isAr ? 'جلوكوز فعلي' : 'Actual Dex'}</div>
+              <div class="fl-metric-val num ${dexDiluted ? 'text-warning' : ''}">${c.ivPositive && !c.elecExceedsIv ? `${c.dexActualPct.toFixed(1)}%` : '—'}</div>
+              <div class="text-xs text-muted num">${dexDiluted ? (isAr ? `من ${c.dexBase}%` : `from ${c.dexBase}%`) : (isAr ? 'أساس' : 'base')}</div>
             </div>
-            <div class="fact-box tint-muted">
-              <div class="text-muted">${isAr ? 'تركيز Na⁺' : 'Na⁺ conc'}</div>
-              <div class="fw-extra num" style="font-size:1.15rem">${c.ivPositive ? `${c.naMeqL.toFixed(0)}` : '—'}</div>
-              <div class="text-[0.7rem] text-muted ltr">mEq/L</div>
+            <div class="fl-metric-box">
+              <div class="fl-metric-lbl">Na⁺</div>
+              <div class="fl-metric-val num">${c.ivPositive ? `${c.naMeqL.toFixed(0)}` : '—'}</div>
+              <div class="text-xs text-muted ltr">mEq/L</div>
             </div>
-            <div class="fact-box tint-muted">
-              <div class="text-muted">${isAr ? 'تركيز K⁺' : 'K⁺ conc'}</div>
-              <div class="fw-extra num ${c.kMeqL > 40 ? 'text-warning' : ''}" style="font-size:1.15rem">${c.ivPositive ? `${c.kMeqL.toFixed(0)}` : '—'}</div>
-              <div class="text-[0.7rem] text-muted ltr">mEq/L</div>
+            <div class="fl-metric-box">
+              <div class="fl-metric-lbl">K⁺</div>
+              <div class="fl-metric-val num ${c.kMeqL > 40 ? 'text-warning' : ''}">${c.ivPositive ? `${c.kMeqL.toFixed(0)}` : '—'}</div>
+              <div class="text-xs text-muted ltr">mEq/L</div>
             </div>
           </div>
 
-          ${dexDiluted ? `<div class="box-soft tint-warning text-xs">⚠️ ${isAr ? `ملاحظة تخفيف الجلوكوز: إضافة الإلكتروليت (${c.totalElecMl24.toFixed(1)} mL) خفّضت تركيز الجلوكوز من <strong class="num">${c.dexBase}%</strong> إلى <strong class="num">${c.dexActualPct.toFixed(1)}%</strong> — يمكنك استخدام أمبولة <strong>NaCl 10%/20%</strong> أو رفع الديكستروز الأساسي للحفاظ على GIR.` : `Dilution pearl: adding ${c.totalElecMl24.toFixed(1)} mL electrolytes lowers dextrose from <strong class="num">${c.dexBase}%</strong> to <strong class="num">${c.dexActualPct.toFixed(1)}%</strong> — consider more concentrated NaCl or higher base dextrose.`}</div>` : ''}
+          ${dexDiluted ? `<div class="box-soft tint-warning text-xs">⚠️ ${isAr ? `الإلكتروليت (${c.totalElecMl24.toFixed(1)} mL) خفّضت الجلوكوز من <strong>${c.dexBase}%</strong> إلى <strong>${c.dexActualPct.toFixed(1)}%</strong>.` : `Electrolytes (${c.totalElecMl24.toFixed(1)} mL) diluted Dex from <strong>${c.dexBase}%</strong> to <strong>${c.dexActualPct.toFixed(1)}%</strong>.`}</div>` : ''}
 
           ${Number.isFinite(c.requiredDexForTarget) && c.ivPositive ? `
             <div class="box-soft tint-muted text-xs">
               💡 ${isAr
-                ? `للوصول إلى GIR مستهدف <strong class="num">${c.targetGir} mg/kg/min</strong> على معدل <strong class="num">${c.ivRateHr.toFixed(2)} mL/h</strong> تحتاج جلوكوز بتركيز: <strong class="text-primary num">${c.requiredDexForTarget.toFixed(1)}%</strong>`
-                : `To reach target GIR <strong class="num">${c.targetGir} mg/kg/min</strong> at <strong class="num">${c.ivRateHr.toFixed(2)} mL/h</strong>, needed dextrose is: <strong class="text-primary num">${c.requiredDexForTarget.toFixed(1)}%</strong>`}
+                ? `للوصول إلى <span class="ltr" style="display:inline-block"><strong>GIR ${c.targetGir}</strong></span> على معدل <strong class="num">${c.ivRateHr.toFixed(2)} mL/h</strong> تحتاج جلوكوز: <strong class="text-primary num">${c.requiredDexForTarget.toFixed(1)}%</strong>`
+                : `For <span class="ltr"><strong>GIR ${c.targetGir}</strong></span> at <strong class="num">${c.ivRateHr.toFixed(2)} mL/h</strong>: need <strong class="text-primary num">${c.requiredDexForTarget.toFixed(1)}%</strong>`}
             </div>
           ` : ''}
 
-          <!-- Preparation Bag Recipe -->
-          <div class="box-soft tint-muted stack-sm">
+          <div class="box-soft tint-muted stack-xs">
             <div class="fl-row-between">
-              <strong class="text-xs sm:text-sm">🧪 ${isAr ? 'وصفة تحضير المحلول (كمية كل مكون)' : 'IV Bag Preparation Recipe'}</strong>
-              <div class="fl-row ltr">
-                ${[['24h', isAr ? '24 س' : '24h'], ['500', '500 mL'], ['250', '250 mL'], ['100', '100 mL'], ['50', '50 mL']].map(([val, lbl]) => `
-                  <button type="button" data-bag-mode="${val}" class="btn-chip ${state.fluids.bagMode === val ? 'active' : 'bg-[var(--card)] border-[var(--card-border)] hover:bg-[var(--secondary)]'}">${lbl}</button>
+              <strong class="text-xs">🧪 ${isAr ? 'وصفة تحضير المحلول' : 'IV Bag Recipe'}</strong>
+              <div class="fl-chip-row ltr">
+                ${[['24h', isAr ? '24 س' : '24h'], ['500', '500'], ['250', '250'], ['100', '100'], ['50', '50']].map(([val, lbl]) => `
+                  <button type="button" data-bag-mode="${val}" class="btn-chip fl-chip-sm ${state.fluids.bagMode === val ? 'active' : ''}">${lbl}</button>
                 `).join('')}
               </div>
             </div>
             ${c.recipe.valid ? `
-              <div class="space-y-1.5 text-xs">
+              <div>
                 <div class="fl-recipe-row">
-                  <span class="font-semibold">${isAr ? `محلول الديكستروز الأساسي (D${c.dexBase}W)` : `Base Dextrose (D${c.dexBase}W)`}</span>
+                  <span class="font-semibold">D${c.dexBase}W</span>
                   <strong class="num text-primary">${c.recipe.dexMl.toFixed(2)} mL</strong>
                 </div>
                 ${c.naDose > 0 ? `<div class="fl-recipe-row"><span>${c.naStock.label} <span class="text-muted num">(${(c.naMeq24 * (c.recipe.bagVol / c.ivRemMlDay)).toFixed(2)} mEq)</span></span><strong class="num">${c.recipe.naMl.toFixed(2)} mL</strong></div>` : ''}
                 ${c.kDose > 0 ? `<div class="fl-recipe-row"><span>${c.kStock.label} <span class="text-muted num">(${(c.kMeq24 * (c.recipe.bagVol / c.ivRemMlDay)).toFixed(2)} mEq)</span></span><strong class="num">${c.recipe.kMl.toFixed(2)} mL</strong></div>` : ''}
-                ${c.caRaw > 0 ? `<div class="fl-recipe-row"><span>Calcium Gluconate 10% <span class="text-muted num">(${(c.caElemMg24 * (c.recipe.bagVol / c.ivRemMlDay)).toFixed(1)} mg elem)</span></span><strong class="num">${c.recipe.caMl.toFixed(2)} mL</strong></div>` : ''}
+                ${c.caRaw > 0 ? `<div class="fl-recipe-row"><span>CaGluc 10% <span class="text-muted num">(${(c.caElemMg24 * (c.recipe.bagVol / c.ivRemMlDay)).toFixed(1)} mg)</span></span><strong class="num">${c.recipe.caMl.toFixed(2)} mL</strong></div>` : ''}
                 ${c.mgDose > 0 ? `<div class="fl-recipe-row"><span>${c.mgStock.label} <span class="text-muted num">(${(c.mgMeq24 * (c.recipe.bagVol / c.ivRemMlDay)).toFixed(2)} mEq)</span></span><strong class="num">${c.recipe.mgMl.toFixed(2)} mL</strong></div>` : ''}
-                <div class="fl-row-between fw-extra">
-                  <span>${isAr ? 'الإجمالي النهائي للتحضير' : 'Final Prepared Volume'}</span>
+                <div class="fl-row-between fw-extra text-xs" style="padding-top:6px">
+                  <span>${isAr ? 'الإجمالي النهائي' : 'Final Volume'}</span>
                   <span class="num">${c.recipe.bagVol.toFixed(1)} mL</span>
                 </div>
               </div>
-              ${c.caRaw > 0 ? `<div class="text-[0.72rem] text-warning font-semibold">⚠️ ${isAr ? 'الكالسيوم لا يُخلط أبداً مع البيكربونات أو الفوسفات في نفس الخط/السرنجة (خطر الترسيب).' : 'Never mix calcium with bicarbonate or phosphate in the same line/bag (precipitation risk).'}</div>` : ''}
-              ${c.kDose > 0 ? `<div class="text-[0.72rem] text-warning font-semibold">⚠️ ${isAr ? 'البوتاسيوم: تأكد من إخراج البول ومستوى K⁺ بالدم قبل الإضافة — ممنوع البولص (Bolus) نهائياً!' : 'Potassium: confirm urine output &amp; serum K⁺ before adding — NEVER give as IV bolus!'}</div>` : ''}
-            ` : `<div class="text-xs text-muted">${isAr ? 'أدخل وزناً وإجمالي سوائل صحيحاً لظهور وصفة التحضير.' : 'Enter valid weight &amp; IV fluid volume to display preparation recipe.'}</div>`}
+              ${c.caRaw > 0 ? `<div class="text-xs text-warning font-semibold">⚠️ ${isAr ? 'ممنوع خلط الكالسيوم مع بيكربونات أو فوسفات.' : 'Never mix Ca²⁺ with bicarbonate or phosphate.'}</div>` : ''}
+              ${c.kDose > 0 ? `<div class="text-xs text-warning font-semibold">⚠️ ${isAr ? 'تأكد من البول و K⁺ قبل الإضافة — ممنوع Bolus.' : 'Confirm urine output &amp; K⁺ — NEVER bolus.'}</div>` : ''}
+            ` : `<div class="text-xs text-muted">${isAr ? 'أدخل وزن الرضيع لعرض الوصفة.' : 'Enter baby weight to show bag recipe.'}</div>`}
           </div>
 
-          <!-- Actions -->
-          <div class="fl-row divider-t no-print">
-            <button type="button" id="btn-copy-fluids" ${!c.goalValid ? 'disabled' : ''} class="btn" style="flex:1;min-width:140px">
-              ${isAr ? 'نسخ طلب السوائل والإلكتروليت' : 'Copy Fluid &amp; Electrolyte Order'}
+          <div class="fl-row fl-section-divider no-print">
+            <button type="button" id="btn-copy-fluids" ${!c.goalValid ? 'disabled' : ''} class="btn" style="flex:1;min-width:130px;min-height:40px">
+              ${isAr ? 'نسخ الطلب' : 'Copy Order'}
             </button>
-            <button type="button" id="btn-print-fluids" class="btn">
+            <button type="button" id="btn-print-fluids" class="btn" style="min-height:40px">
               ${t('printBtn')}
             </button>
+          </div>
+          <div class="text-xs text-muted" style="text-align:center;font-size:11px">
+            ${isAr ? 'معادلات قياسية مرجعية (منفصلة عن v7) — راجع تركيزات أمبولات وحدتك.' : 'Standard textbook equations (separate from v7) — confirm unit strengths.'}
           </div>
         </div>
       `;
@@ -2346,224 +2345,222 @@ const I18N = {
     function renderFluidsTab() {
       const f = state.fluids;
       const isAr = state.lang === 'ar';
+      const incVal = parseNum(f.feedIncMl);
+      const hasInc = Number.isFinite(incVal) && incVal > 0;
+      const mgVal = parseNum(f.mgDose);
+      const hasMg = Number.isFinite(mgVal) && mgVal > 0;
+
       return `
-        <div class="stack-lg fade-in">
+        <div class="stack-sm fade-in">
           ${renderPatientBar()}
 
-          <div class="box-soft tint-warning text-xs">
-            <strong>ℹ️ ${isAr ? 'ملاحظة مرجعية (DRAFT):' : 'Reference Note (DRAFT):'}</strong>
-            ${isAr
-              ? 'حاسبة السوائل والإلكتروليت تستخدم المعادلات القياسية لحديثي الولادة (ليست من ملف v7 الخاص بالتسريبات الثمانية). تأكد دائماً من تركيزات أمبولات وحدتك (NaCl / KCl / Ca / Mg)، نتائج المعمل، وإخراج البول قبل التنفيذ.'
-              : 'Fluids &amp; Electrolytes uses standard textbook neonatal equations (separate from the v7 continuous-infusions sheet). Always confirm unit ampoule strengths, labs, and urine output before administration.'}
-          </div>
-
           <section class="calc-grid">
-            <!-- Inputs Column -->
-            <div class="stack-lg">
-              <!-- Total Fluid Goal -->
-              <div class="card stack-sm">
-                <h2 class="text-sm sm:text-base font-extrabold">💧 ${isAr ? '1) إجمالي السوائل اليومي' : '1) Total Daily Fluid Goal'}</h2>
-                <div class="fl-row">
-                  <input id="fl-goal" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.goalMlKgDay)}"
-                    class="fl-inp fl-inp-lg num" />
-                  <span class="text-xs font-bold text-primary ltr">mL/kg/day</span>
-                </div>
-                <div class="fl-row ltr">
-                  ${[60, 80, 100, 120, 140, 150, 160].map(g => `
-                    <button type="button" data-fl-goal="${g}" class="btn-chip num ${Math.abs(parseNum(f.goalMlKgDay) - g) < 0.01 ? 'active' : 'bg-[var(--background)] border-[var(--card-border)] hover:bg-[var(--secondary)]'}">${g}</button>
-                  `).join('')}
-                </div>
-                <p class="text-[0.72rem] text-muted leading-relaxed">
-                  ${isAr ? 'استرشادي فقط: غالباً D1 يبدأ 60–80 mL/kg/d، ويزيد تدريجياً نحو 120–150 mL/kg/d (تعدّل حسب الوزن/الحضانة/العلاج الضوئي/PDA/الكلى).' : 'Reference only: often D1 starts 60–80 mL/kg/d and advances toward 120–150 mL/kg/d (adjust for BW, phototherapy, PDA, renal status).'}
-                </p>
-              </div>
+            <!-- Inputs Column (tight & scannable) -->
+            <div class="stack-sm">
+              <!-- Card 1: TDF + Dextrose combined -->
+              <div class="card fl-card stack-sm">
+                <h2 class="fl-card-title">💧 ${isAr ? '1) السوائل اليومية والجلوكوز' : '1) Fluid Goal &amp; Dextrose'}</h2>
 
-              <!-- Deductions: Feeds + Infusions + Other -->
-              <div class="card stack-md">
-                <h2 class="text-sm sm:text-base font-extrabold">🍼 ${isAr ? '2) الخصومات من إجمالي السوائل' : '2) Fluid Deductions'}</h2>
-
-                <!-- Enteral Feeds -->
-                <div class="space-y-2">
-                  <div class="fl-row-between text-xs">
-                    <span class="font-bold">${isAr ? 'التغذية المعوية (الرضعات)' : 'Enteral Feeds / Milk'}</span>
-                    <div class="inline-flex p-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)]">
-                      ${[['per_feed', isAr ? 'بالرضعة' : 'Per feed'], ['ml_day', 'mL/d'], ['ml_kg_day', 'mL/kg/d']].map(([m, lbl]) => `
-                        <button type="button" data-feed-mode="${m}" class="size-btn ${f.feedMode === m ? 'active' : 'text-muted'}">${lbl}</button>
+                <div class="stack-xs">
+                  <div class="fl-inline-field">
+                    <label for="fl-goal" class="text-xs font-bold">${isAr ? 'TDF:' : 'TDF:'}</label>
+                    <input id="fl-goal" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.goalMlKgDay)}" class="fl-inp fl-inp-lg num" />
+                    <span class="text-xs font-bold text-primary ltr">mL/kg/d</span>
+                    <div class="fl-chip-row ltr">
+                      ${[60, 80, 100, 120, 140, 150, 160].map(g => `
+                        <button type="button" data-fl-goal="${g}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(f.goalMlKgDay) - g) < 0.01 ? 'active' : ''}">${g}</button>
                       `).join('')}
                     </div>
                   </div>
-                  ${f.feedMode === 'per_feed' ? `
-                    <div class="fl-row text-xs">
-                      <input id="fl-feed-ml" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedMl)}"
-                        class="fl-inp num" />
-                      <span class="font-bold ltr">mL</span>
-                      <select id="fl-feed-every" class="fl-sel">
-                        <option value="2" ${Number(f.feedEveryH) === 2 ? 'selected' : ''}>${isAr ? 'كل ساعتين (12 رضعة)' : 'q2h (12/day)'}</option>
-                        <option value="3" ${Number(f.feedEveryH) === 3 ? 'selected' : ''}>${isAr ? 'كل 3 ساعات (8 رضعات)' : 'q3h (8/day)'}</option>
-                        <option value="4" ${Number(f.feedEveryH) === 4 ? 'selected' : ''}>${isAr ? 'كل 4 ساعات (6 رضعات)' : 'q4h (6/day)'}</option>
-                      </select>
-                    </div>
-                    <div class="box-soft tint-muted stack-xs text-xs">
-                      <div class="fl-row">
-                        <label for="fl-feed-inc" class="fw-bold">${isAr ? '➕ زيادة أثناء اليوم:' : '➕ Advance during day:'}</label>
-                        <input id="fl-feed-inc" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedIncMl)}" class="fl-inp num" style="width:68px;min-height:36px" />
-                        <span class="fw-bold ltr">mL</span>
-                        <select id="fl-feed-inc-every" class="fl-sel">
-                          <option value="12" ${Number(f.feedIncEveryH) === 12 ? 'selected' : ''}>${isAr ? 'كل 12 ساعة' : 'every 12h'}</option>
-                          <option value="8" ${Number(f.feedIncEveryH) === 8 ? 'selected' : ''}>${isAr ? 'كل 8 ساعات' : 'every 8h'}</option>
-                          <option value="6" ${Number(f.feedIncEveryH) === 6 ? 'selected' : ''}>${isAr ? 'كل 6 ساعات' : 'every 6h'}</option>
-                          <option value="0" ${Number(f.feedIncEveryH) === 0 ? 'selected' : ''}>${isAr ? 'مع كل رضعة' : 'every feed'}</option>
-                        </select>
-                      </div>
-                      <div class="fl-row ltr">
-                        ${[0, 1, 2, 3, 5].map(v => `<button type="button" data-fl-feed-inc="${v}" class="btn-chip num ${Math.abs(parseNum(f.feedIncMl) - v) < 0.001 ? 'active' : ''}">+${v}</button>`).join('')}
-                      </div>
-                    </div>
-                  ` : f.feedMode === 'ml_day' ? `
-                    <div class="flex items-center gap-2 text-xs">
-                      <input id="fl-feeds-mlday" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedsMlDay)}"
-                        class="fl-inp num" />
-                      <span class="font-bold ltr">mL/day</span>
-                    </div>
-                  ` : `
-                    <div class="flex items-center gap-2 text-xs">
-                      <input id="fl-feeds-mlkgday" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedsMlKgDay)}"
-                        class="fl-inp num" />
-                      <span class="font-bold ltr">mL/kg/day</span>
-                    </div>
-                  `}
                 </div>
 
-                <!-- Continuous Infusions linked checkboxes -->
-                <div class="space-y-2 pt-2 border-t border-[var(--card-border)]">
-                  <div class="text-xs font-bold">${isAr ? 'التسريبات المستمرة النشطة (تُخصم تلقائياً)' : 'Active Continuous Infusions (auto-deducted)'}</div>
+                <div class="fl-section-divider stack-xs">
+                  <div class="fl-inline-field">
+                    <label for="fl-dex" class="text-xs font-bold">${isAr ? 'الديكستروز:' : 'Dextrose:'}</label>
+                    <input id="fl-dex" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.dexPct)}" class="fl-inp num" />
+                    <span class="text-xs font-bold text-primary ltr">%</span>
+                    <div class="fl-chip-row ltr">
+                      ${[5, 7.5, 10, 12.5, 15].map(dx => `
+                        <button type="button" data-fl-dex="${dx}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(f.dexPct) - dx) < 0.01 ? 'active' : ''}">D${dx}</button>
+                      `).join('')}
+                    </div>
+                  </div>
+                </div>
+
+                <details class="ui-acc">
+                  <summary style="padding:8px 11px;font-size:12px">
+                    <span>💡 ${isAr ? 'حاسبة GIR العكسية ودليل التدرّج' : 'Target GIR helper &amp; guide'}</span>
+                    <span class="ui-acc-chev">▾</span>
+                  </summary>
+                  <div class="ui-acc-body" style="padding:9px 11px">
+                    <div class="fl-inline-field text-xs">
+                      <label for="fl-target-gir" class="font-bold">${isAr ? 'GIR المستهدف:' : 'Target GIR:'}</label>
+                      <input id="fl-target-gir" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.targetGir)}" class="fl-inp num" style="width:68px" />
+                      <span class="text-muted ltr">mg/kg/min</span>
+                    </div>
+                    <p class="text-xs text-muted" style="margin:0">${isAr ? 'استرشادي: D1 يبدأ غالباً 60–80 mL/kg/d ويتدرج نحو 120–150 mL/kg/d حسب الوزن/PDA/الكلى/العلاج الضوئي.' : 'Guide: D1 often starts 60–80 mL/kg/d, advancing toward 120–150 mL/kg/d per BW/PDA/renal status.'}</p>
+                  </div>
+                </details>
+              </div>
+
+              <!-- Card 2: Deductions -->
+              <div class="card fl-card stack-sm">
+                <div class="fl-row-between">
+                  <h2 class="fl-card-title">🍼 ${isAr ? '2) الخصومات (رضعات وتسريبات)' : '2) Deductions'}</h2>
+                  <div class="size-group" style="padding:2px">
+                    ${[['per_feed', isAr ? 'بالرضعة' : 'Per feed'], ['ml_day', 'mL/d'], ['ml_kg_day', '/kg/d']].map(([m, lbl]) => `
+                      <button type="button" data-feed-mode="${m}" class="size-btn ${f.feedMode === m ? 'active' : ''}" style="min-height:28px;padding:0 8px;font-size:11.5px">${lbl}</button>
+                    `).join('')}
+                  </div>
+                </div>
+
+                ${f.feedMode === 'per_feed' ? `
+                  <div class="fl-inline-field text-xs">
+                    <input id="fl-feed-ml" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedMl)}" class="fl-inp num" />
+                    <span class="font-bold ltr">mL</span>
+                    <select id="fl-feed-every" class="fl-sel">
+                      <option value="2" ${Number(f.feedEveryH) === 2 ? 'selected' : ''}>${isAr ? 'كل 2 س (12/يوم)' : 'q2h (12/d)'}</option>
+                      <option value="3" ${Number(f.feedEveryH) === 3 ? 'selected' : ''}>${isAr ? 'كل 3 س (8/يوم)' : 'q3h (8/d)'}</option>
+                      <option value="4" ${Number(f.feedEveryH) === 4 ? 'selected' : ''}>${isAr ? 'كل 4 س (6/يوم)' : 'q4h (6/d)'}</option>
+                    </select>
+                  </div>
+                  <details class="ui-acc" ${hasInc ? 'open' : ''}>
+                    <summary style="padding:7px 11px;font-size:12px">
+                      <span>➕ ${isAr ? 'زيادة تدريجية أثناء اليوم' : 'Daily feed advancement'}${hasInc ? ` <span class="badge tint-primary num">+${incVal} mL ${Number(f.feedIncEveryH)===0?(isAr?'كل رضعة':'qfeed'):'q'+f.feedIncEveryH+'h'}</span>` : ''}</span>
+                      <span class="ui-acc-chev">▾</span>
+                    </summary>
+                    <div class="ui-acc-body" style="padding:9px 11px">
+                      <div class="fl-inline-field text-xs">
+                        <label for="fl-feed-inc" class="font-bold">${isAr ? 'مقدار الزيادة:' : 'Step:'}</label>
+                        <input id="fl-feed-inc" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedIncMl)}" class="fl-inp num" style="width:62px" />
+                        <span class="font-bold ltr">mL</span>
+                        <select id="fl-feed-inc-every" class="fl-sel">
+                          <option value="12" ${Number(f.feedIncEveryH) === 12 ? 'selected' : ''}>${isAr ? 'كل 12 س' : 'q12h'}</option>
+                          <option value="8" ${Number(f.feedIncEveryH) === 8 ? 'selected' : ''}>${isAr ? 'كل 8 س' : 'q8h'}</option>
+                          <option value="6" ${Number(f.feedIncEveryH) === 6 ? 'selected' : ''}>${isAr ? 'كل 6 س' : 'q6h'}</option>
+                          <option value="0" ${Number(f.feedIncEveryH) === 0 ? 'selected' : ''}>${isAr ? 'كل رضعة' : 'every feed'}</option>
+                        </select>
+                      </div>
+                      <div class="fl-chip-row ltr">
+                        ${[0, 1, 2, 3, 5].map(v => `<button type="button" data-fl-feed-inc="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(f.feedIncMl) - v) < 0.001 ? 'active' : ''}">+${v}</button>`).join('')}
+                      </div>
+                    </div>
+                  </details>
+                ` : f.feedMode === 'ml_day' ? `
+                  <div class="fl-inline-field text-xs">
+                    <input id="fl-feeds-mlday" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedsMlDay)}" class="fl-inp num" />
+                    <span class="font-bold ltr">mL/day</span>
+                  </div>
+                ` : `
+                  <div class="fl-inline-field text-xs">
+                    <input id="fl-feeds-mlkgday" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.feedsMlKgDay)}" class="fl-inp num" />
+                    <span class="font-bold ltr">mL/kg/day</span>
+                  </div>
+                `}
+
+                <div class="fl-section-divider stack-xs">
+                  <div class="text-xs font-bold">${isAr ? 'التسريبات المستمرة النشطة' : 'Active Infusions'}</div>
                   <div class="fl-inf-grid">
                     ${DRUGS.map(d => {
                       const on = !!f.activeInfusions[d.id];
                       const vol = getInfusionVolForFluids(d.id);
                       return `
                         <label class="fl-inf-item ${on ? 'active' : ''}">
-                          <input type="checkbox" data-fl-inf="${d.id}" ${on ? 'checked' : ''} class="w-4 h-4 accent-[var(--primary)] shrink-0" />
-                          <span class="min-w-0 flex-1 truncate ltr font-bold">${d.name}</span>
-                          <span class="text-[0.7rem] text-muted num shrink-0">${vol.toFixed(vol % 1 === 0 ? 0 : 1)} mL</span>
+                          <input type="checkbox" data-fl-inf="${d.id}" ${on ? 'checked' : ''} />
+                          <span class="fl-inf-name ltr">${d.name}</span>
+                          <span class="fl-inf-vol num">${vol.toFixed(vol % 1 === 0 ? 0 : 1)} mL</span>
                         </label>
                       `;
                     }).join('')}
                   </div>
                 </div>
 
-                <!-- Other IV Fluids -->
-                <div class="flex flex-wrap items-center gap-2 pt-2 border-t border-[var(--card-border)] text-xs">
-                  <label for="fl-other" class="font-bold">${isAr ? 'سوائل/مضادات/غسيل أخرى:' : 'Other IV / flushes / lipids:'}</label>
-                  <input id="fl-other" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.otherIvMlDay)}"
-                    class="fl-inp num" />
+                <div class="fl-section-divider fl-inline-field text-xs">
+                  <label for="fl-other" class="font-bold">${isAr ? 'سوائل/مضادات أخرى:' : 'Other IV / flushes:'}</label>
+                  <input id="fl-other" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.otherIvMlDay)}" class="fl-inp num" />
                   <span class="font-bold text-muted ltr">mL/day</span>
                 </div>
               </div>
 
-              <!-- Dextrose / GIR -->
-              <div class="card stack-sm">
-                <h2 class="text-sm sm:text-base font-extrabold">🍬 ${isAr ? '3) الجلوكوز ومعدل GIR' : '3) Dextrose &amp; GIR'}</h2>
-                <div class="fl-row text-xs">
-                  <label for="fl-dex" class="font-bold">${isAr ? 'تركيز الديكستروز الأساسي:' : 'Base Dextrose %:'}</label>
-                  <input id="fl-dex" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.dexPct)}"
-                    class="fl-inp num" />
-                  <span class="font-bold text-primary ltr">%</span>
-                  <div class="fl-row ltr">
-                    ${[5, 7.5, 10, 12.5, 15].map(dx => `
-                      <button type="button" data-fl-dex="${dx}" class="btn-chip num ${Math.abs(parseNum(f.dexPct) - dx) < 0.01 ? 'active' : 'bg-[var(--background)] border-[var(--card-border)] hover:bg-[var(--secondary)]'}">D${dx}</button>
-                    `).join('')}
-                  </div>
-                </div>
-                <div class="flex flex-wrap items-center gap-2 text-xs pt-2 border-t border-[var(--card-border)]">
-                  <label for="fl-target-gir" class="text-muted font-semibold">${isAr ? 'حاسبة عكسية — GIR المستهدف:' : 'Reverse helper — target GIR:'}</label>
-                  <input id="fl-target-gir" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.targetGir)}"
-                    class="fl-inp num" />
-                  <span class="text-muted ltr">mg/kg/min</span>
-                </div>
-              </div>
+              <!-- Card 3: Electrolytes -->
+              <div class="card fl-card stack-sm">
+                <h2 class="fl-card-title">⚡ ${isAr ? '3) الإلكتروليت اليومية' : '3) Daily Electrolytes'}</h2>
 
-              <!-- Daily Electrolytes -->
-              <div class="card stack-md">
-                <h2 class="text-sm sm:text-base font-extrabold">⚡ ${isAr ? '4) الإلكتروليت اليومية' : '4) Daily Electrolytes'}</h2>
-
-                <!-- Sodium -->
-                <div class="space-y-1.5 pb-3 border-b border-[var(--card-border)] text-xs">
-                  <div class="fl-row-between">
-                    <strong class="ltr">Na⁺ (Sodium)</strong>
+                <div class="fl-elec-block">
+                  <div class="fl-elec-top">
+                    <strong class="ltr">Na⁺</strong>
                     <select id="fl-na-stock" class="fl-sel ltr">
                       ${NA_STOCKS.map(st => `<option value="${st.id}" ${f.naStockId === st.id ? 'selected' : ''}>${st.label} (${st.sub})</option>`).join('')}
                     </select>
                   </div>
-                  <div class="fl-row">
-                    <input id="fl-na-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.naDose)}"
-                      class="fl-inp num" />
-                    <span class="font-bold ltr">mEq/kg/day</span>
-                    <div class="fl-row ltr">
-                      ${[0, 2, 3, 4, 5].map(v => `<button type="button" data-fl-na="${v}" class="btn-chip num ${Math.abs(parseNum(f.naDose) - v) < 0.001 ? 'active' : 'bg-[var(--background)] border-[var(--card-border)]'}">${v}</button>`).join('')}
+                  <div class="fl-inline-field">
+                    <input id="fl-na-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.naDose)}" class="fl-inp num" />
+                    <span class="text-xs font-bold text-muted ltr">mEq/kg/d</span>
+                    <div class="fl-chip-row ltr">
+                      ${[0, 2, 3, 4, 5].map(v => `<button type="button" data-fl-na="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(f.naDose) - v) < 0.001 ? 'active' : ''}">${v}</button>`).join('')}
                     </div>
                   </div>
                 </div>
 
-                <!-- Potassium -->
-                <div class="space-y-1.5 pb-3 border-b border-[var(--card-border)] text-xs">
-                  <div class="fl-row-between">
-                    <strong class="ltr">K⁺ (Potassium)</strong>
+                <div class="fl-elec-block">
+                  <div class="fl-elec-top">
+                    <strong class="ltr">K⁺</strong>
                     <select id="fl-k-stock" class="fl-sel ltr">
                       ${K_STOCKS.map(st => `<option value="${st.id}" ${f.kStockId === st.id ? 'selected' : ''}>${st.label} (${st.sub})</option>`).join('')}
                     </select>
                   </div>
-                  <div class="fl-row">
-                    <input id="fl-k-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.kDose)}"
-                      class="fl-inp num" />
-                    <span class="font-bold ltr">mEq/kg/day</span>
-                    <div class="fl-row ltr">
-                      ${[0, 1, 2, 3].map(v => `<button type="button" data-fl-k="${v}" class="btn-chip num ${Math.abs(parseNum(f.kDose) - v) < 0.001 ? 'active' : 'bg-[var(--background)] border-[var(--card-border)]'}">${v}</button>`).join('')}
+                  <div class="fl-inline-field">
+                    <input id="fl-k-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.kDose)}" class="fl-inp num" />
+                    <span class="text-xs font-bold text-muted ltr">mEq/kg/d</span>
+                    <div class="fl-chip-row ltr">
+                      ${[0, 1, 2, 3].map(v => `<button type="button" data-fl-k="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(f.kDose) - v) < 0.001 ? 'active' : ''}">${v}</button>`).join('')}
                     </div>
                   </div>
                 </div>
 
-                <!-- Calcium Gluconate 10% -->
-                <div class="space-y-1.5 pb-3 border-b border-[var(--card-border)] text-xs">
-                  <div class="fl-row-between">
-                    <strong class="ltr">Ca²⁺ (Calcium Gluconate 10%)</strong>
-                    <div class="inline-flex p-0.5 rounded-lg border border-[var(--border)] bg-[var(--background)] ltr">
-                      <button type="button" data-ca-unit="ml" class="size-btn ${f.caUnit === 'ml' ? 'active' : 'text-muted'}">mL/kg/d</button>
-                      <button type="button" data-ca-unit="mg_elem" class="size-btn ${f.caUnit === 'mg_elem' ? 'active' : 'text-muted'}">mg elem/kg/d</button>
+                <div class="fl-elec-block">
+                  <div class="fl-elec-top">
+                    <strong class="ltr">CaGluc 10%</strong>
+                    <div class="size-group ltr" style="padding:2px">
+                      <button type="button" data-ca-unit="ml" class="size-btn ${f.caUnit === 'ml' ? 'active' : ''}" style="min-height:26px;padding:0 7px;font-size:11px">mL/kg/d</button>
+                      <button type="button" data-ca-unit="mg_elem" class="size-btn ${f.caUnit === 'mg_elem' ? 'active' : ''}" style="min-height:26px;padding:0 7px;font-size:11px">mg elem</button>
                     </div>
                   </div>
-                  <div class="fl-row">
-                    <input id="fl-ca-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.caDose)}"
-                      class="fl-inp num" />
-                    <span class="font-bold ltr">${f.caUnit === 'ml' ? 'mL/kg/day' : 'mg elem/kg/day'}</span>
-                    <div class="fl-row ltr">
-                      ${(f.caUnit === 'ml' ? [0, 2, 4, 6] : [0, 20, 40, 60]).map(v => `<button type="button" data-fl-ca="${v}" class="btn-chip num ${Math.abs(parseNum(f.caDose) - v) < 0.001 ? 'active' : 'bg-[var(--background)] border-[var(--card-border)]'}">${v}</button>`).join('')}
+                  <div class="fl-inline-field">
+                    <input id="fl-ca-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.caDose)}" class="fl-inp num" />
+                    <span class="text-xs font-bold text-muted ltr">${f.caUnit === 'ml' ? 'mL/kg/d' : 'mg/kg/d'}</span>
+                    <div class="fl-chip-row ltr">
+                      ${(f.caUnit === 'ml' ? [0, 2, 4, 6] : [0, 20, 40, 60]).map(v => `<button type="button" data-fl-ca="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(f.caDose) - v) < 0.001 ? 'active' : ''}">${v}</button>`).join('')}
                     </div>
                   </div>
                 </div>
 
-                <!-- Magnesium (optional) -->
-                <div class="space-y-1.5 text-xs">
-                  <div class="fl-row-between">
-                    <strong class="ltr">Mg²⁺ (Magnesium Sulfate)</strong>
-                    <select id="fl-mg-stock" class="fl-sel ltr">
-                      ${MG_STOCKS.map(st => `<option value="${st.id}" ${f.mgStockId === st.id ? 'selected' : ''}>${st.label} (${st.sub})</option>`).join('')}
-                    </select>
-                  </div>
-                  <div class="fl-row">
-                    <input id="fl-mg-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.mgDose)}"
-                      class="fl-inp num" />
-                    <span class="font-bold ltr">mEq/kg/day</span>
-                    <div class="fl-row ltr">
-                      ${[0, 0.25, 0.5].map(v => `<button type="button" data-fl-mg="${v}" class="btn-chip num ${Math.abs(parseNum(f.mgDose) - v) < 0.001 ? 'active' : 'bg-[var(--background)] border-[var(--card-border)]'}">${v}</button>`).join('')}
+                <details class="ui-acc" ${hasMg ? 'open' : ''}>
+                  <summary style="padding:7px 11px;font-size:12px">
+                    <span><strong class="ltr">Mg²⁺</strong> (${isAr ? 'اختياري' : 'optional'})${hasMg ? ` <span class="badge tint-primary num">${mgVal} mEq/kg/d</span>` : ''}</span>
+                    <span class="ui-acc-chev">▾</span>
+                  </summary>
+                  <div class="ui-acc-body" style="padding:9px 11px">
+                    <div class="fl-elec-top">
+                      <span class="text-xs font-bold">${isAr ? 'التركيز:' : 'Stock:'}</span>
+                      <select id="fl-mg-stock" class="fl-sel ltr">
+                        ${MG_STOCKS.map(st => `<option value="${st.id}" ${f.mgStockId === st.id ? 'selected' : ''}>${st.label} (${st.sub})</option>`).join('')}
+                      </select>
+                    </div>
+                    <div class="fl-inline-field">
+                      <input id="fl-mg-dose" type="text" inputmode="decimal" autocomplete="off" dir="ltr" value="${escapeHtml(f.mgDose)}" class="fl-inp num" />
+                      <span class="text-xs font-bold text-muted ltr">mEq/kg/d</span>
+                      <div class="fl-chip-row ltr">
+                        ${[0, 0.25, 0.5].map(v => `<button type="button" data-fl-mg="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(f.mgDose) - v) < 0.001 ? 'active' : ''}">${v}</button>`).join('')}
+                      </div>
                     </div>
                   </div>
-                </div>
+                </details>
               </div>
             </div>
 
             <!-- Output Column (sticky on desktop) -->
-            <div id="fluids-output" class="stack-lg sticky-col">
+            <div id="fluids-output" class="stack-sm sticky-col">
               ${renderFluidsOutputHtml()}
             </div>
           </section>
@@ -2759,28 +2756,28 @@ const I18N = {
             : (isAr ? 'أدخل قيماً صحيحة.' : 'Enter valid positive numbers.');
         return `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${msg}</div>`;
       }
-      const lLbl = r.L === 0 ? (isAr ? 'ماء معقم (Sterile Water 0%)' : 'Sterile Water (0%)') : `D${r.L}W`;
+      const lLbl = r.L === 0 ? (isAr ? 'ماء معقم (0%)' : 'Sterile Water (0%)') : `D${r.L}W`;
       return `
-        <div class="card stack-md">
+        <div class="card fl-card stack-sm">
           <div class="fl-row-between">
-            <strong class="text-sm">🍬 ${isAr ? `وصفة تحضير ${r.V} mL من جلوكوز ${r.T}%` : `Recipe for ${r.V} mL of D${r.T}W`}</strong>
+            <strong class="text-sm">🍬 ${isAr ? `تحضير ${r.V} mL من D${r.T}W` : `${r.V} mL of D${r.T}W`}</strong>
             <span class="badge tint-success text-success num">✓ ${r.checkPct.toFixed(2)}%</span>
           </div>
           <div class="fl-grid-2">
-            <div class="fact-box tint-primary">
-              <div class="text-xs text-muted font-semibold">${isAr ? `اسحب من D${r.H}W` : `Draw D${r.H}W`}</div>
-              <div class="text-2xl font-extrabold text-primary num">${r.vHigh.toFixed(1)} <span class="text-sm">mL</span></div>
+            <div class="kpi-box tint-primary" style="padding:12px 10px;text-align:center">
+              <div class="text-xs text-muted font-semibold">${isAr ? `من D${r.H}W` : `Draw D${r.H}W`}</div>
+              <div class="fl-kpi-val text-primary num">${r.vHigh.toFixed(1)} <span class="fl-kpi-unit">mL</span></div>
             </div>
-            <div class="fact-box tint-muted">
-              <div class="text-xs text-muted font-semibold">${isAr ? `اسحب من ${lLbl}` : `Draw ${lLbl}`}</div>
-              <div class="text-2xl font-extrabold num">${r.vLow.toFixed(1)} <span class="text-sm">mL</span></div>
+            <div class="kpi-box tint-muted" style="padding:12px 10px;text-align:center">
+              <div class="text-xs text-muted font-semibold">${isAr ? `من ${lLbl}` : `Draw ${lLbl}`}</div>
+              <div class="fl-kpi-val num">${r.vLow.toFixed(1)} <span class="fl-kpi-unit">mL</span></div>
             </div>
           </div>
-          <div class="box-soft tint-muted text-xs mono ltr">${r.vHigh.toFixed(1)} mL (D${r.H}W) + ${r.vLow.toFixed(1)} mL (${r.L === 0 ? 'Water' : 'D'+r.L+'W'}) = ${r.V.toFixed(1)} mL of D${r.T}W</div>
-          ${r.needsCentral ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `جلوكوز ${r.T}% أعلى من 12.5% — يتطلب خطاً وريدياً مركزياً (Central Line)!` : `Dextrose ${r.T}% > 12.5% — requires Central Line access!`}</div>` : ''}
+          <div class="box-soft tint-muted text-xs mono ltr" style="text-align:center">${r.vHigh.toFixed(1)} mL (D${r.H}W) + ${r.vLow.toFixed(1)} mL (${r.L === 0 ? 'Water' : 'D'+r.L+'W'}) = ${r.V.toFixed(1)} mL</div>
+          ${r.needsCentral ? `<div class="box-soft tint-error text-error fw-bold text-xs">⛔ ${isAr ? `D${r.T}% أعلى من 12.5% — يتطلب خطاً مركزياً!` : `D${r.T}% > 12.5% — requires Central Line!`}</div>` : ''}
           <div class="fl-row">
-            <button type="button" id="btn-apply-dex-to-fluids" class="btn btn-primary btn-sm">${isAr ? 'استخدام التركيز ده في السوائل' : 'Use in Fluids tab'}</button>
-            <button type="button" id="btn-copy-dex" class="btn btn-sm">${isAr ? 'نسخ الوصفة' : 'Copy Recipe'}</button>
+            <button type="button" id="btn-apply-dex-to-fluids" class="btn btn-primary" style="flex:1;min-height:40px">${isAr ? 'استخدام في السوائل' : 'Use in Fluids'}</button>
+            <button type="button" id="btn-copy-dex" class="btn" style="flex:1;min-height:40px">${isAr ? 'نسخ الوصفة' : 'Copy Recipe'}</button>
           </div>
         </div>
       `;
@@ -2791,25 +2788,40 @@ const I18N = {
       const isAr = state.lang === 'ar';
       return `
         <div class="calc-grid">
-          <div class="card stack-sm">
-            <h2 class="text-sm sm:text-base font-extrabold">🍬 ${isAr ? 'حاسبة خلط الجلوكوز (Alligation)' : 'Dextrose Mixing Calculator'}</h2>
-            <p class="text-xs text-muted">${isAr ? 'احسب بدقة كم مليلتر تسحب من كل زجاجة متوفرة لتحضير أي تركيز مطلوب (تقبل الأرقام العربية).' : 'Calculate exact mL from two available dextrose bottles to prepare your target %.'}</p>
-            <div class="space-y-2 text-xs">
-              <div class="fl-row-between"><label for="dm-low" class="font-bold">${isAr ? 'الزجاجة الأقل (%):' : 'Lower bottle (%):'}</label>
-                <div class="fl-row ltr"><input id="dm-low" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.lowPct)}" class="fl-inp num" />
-                  ${[0, 5, 10].map(v => `<button type="button" data-dm-low="${v}" class="btn-chip num ${Math.abs(parseNum(dm.lowPct)-v)<0.01 ? 'active' : ''}">${v===0?'H₂O':'D'+v}</button>`).join('')}</div></div>
-              <div class="fl-row-between"><label for="dm-high" class="font-bold">${isAr ? 'الزجاجة الأعلى (%):' : 'Higher bottle (%):'}</label>
-                <div class="fl-row ltr"><input id="dm-high" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.highPct)}" class="fl-inp num" />
-                  ${[10, 25, 50].map(v => `<button type="button" data-dm-high="${v}" class="btn-chip num ${Math.abs(parseNum(dm.highPct)-v)<0.01 ? 'active' : ''}">D${v}</button>`).join('')}</div></div>
-              <div class="fl-row-between"><label for="dm-target" class="font-bold">${isAr ? 'التركيز المطلوب (%):' : 'Target (%):'}</label>
-                <div class="fl-row ltr"><input id="dm-target" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.targetPct)}" class="fl-inp num" />
-                  ${[7.5, 12.5, 15, 20].map(v => `<button type="button" data-dm-target="${v}" class="btn-chip num ${Math.abs(parseNum(dm.targetPct)-v)<0.01 ? 'active' : ''}">D${v}</button>`).join('')}</div></div>
-              <div class="fl-row-between"><label for="dm-vol" class="font-bold">${isAr ? 'الحجم النهائي (mL):' : 'Final volume (mL):'}</label>
-                <div class="fl-row ltr"><input id="dm-vol" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.totalVol)}" class="fl-inp num" />
-                  ${[50, 100, 250, 500].map(v => `<button type="button" data-dm-vol="${v}" class="btn-chip num ${Math.abs(parseNum(dm.totalVol)-v)<0.01 ? 'active' : ''}">${v}</button>`).join('')}</div></div>
+          <div class="card fl-card stack-sm">
+            <h2 class="fl-card-title">🍬 ${isAr ? 'خلط الجلوكوز (Alligation)' : 'Dextrose Mixing'}</h2>
+            <div class="stack-sm">
+              <div class="fl-form-row">
+                <label for="dm-low">${isAr ? 'الأقل (%):' : 'Lower %:'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="dm-low" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.lowPct)}" class="fl-inp num" />
+                  <div class="fl-chip-row">${[0, 5, 10].map(v => `<button type="button" data-dm-low="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(dm.lowPct)-v)<0.01 ? 'active' : ''}">${v===0?'H₂O':'D'+v}</button>`).join('')}</div>
+                </div>
+              </div>
+              <div class="fl-form-row">
+                <label for="dm-high">${isAr ? 'الأعلى (%):' : 'Higher %:'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="dm-high" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.highPct)}" class="fl-inp num" />
+                  <div class="fl-chip-row">${[10, 25, 50].map(v => `<button type="button" data-dm-high="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(dm.highPct)-v)<0.01 ? 'active' : ''}">D${v}</button>`).join('')}</div>
+                </div>
+              </div>
+              <div class="fl-form-row">
+                <label for="dm-target">${isAr ? 'المطلوب (%):' : 'Target %:'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="dm-target" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.targetPct)}" class="fl-inp num" />
+                  <div class="fl-chip-row">${[7.5, 12.5, 15, 20].map(v => `<button type="button" data-dm-target="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(dm.targetPct)-v)<0.01 ? 'active' : ''}">D${v}</button>`).join('')}</div>
+                </div>
+              </div>
+              <div class="fl-form-row">
+                <label for="dm-vol">${isAr ? 'الحجم النهائي (mL):' : 'Final vol (mL):'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="dm-vol" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(dm.totalVol)}" class="fl-inp num" />
+                  <div class="fl-chip-row">${[50, 100, 250, 500].map(v => `<button type="button" data-dm-vol="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(dm.totalVol)-v)<0.01 ? 'active' : ''}">${v}</button>`).join('')}</div>
+                </div>
+              </div>
             </div>
           </div>
-          <div id="dex-mix-out" class="stack-lg sticky-col">${renderDexMixOut()}</div>
+          <div id="dex-mix-out" class="stack-sm sticky-col">${renderDexMixOut()}</div>
         </div>
       `;
     }
@@ -2820,10 +2832,10 @@ const I18N = {
       const tp = state.ext.tpn;
       const c = computeFluids();
       const wt = c.wt;
-      if (!c.wtValid) return `<div class="box-soft tint-muted text-xs">${isAr ? 'أدخل وزناً صحيحاً.' : 'Enter valid weight.'}</div>`;
+      if (!c.wtValid) return `<div class="box-soft tint-muted text-xs" style="text-align:center">${isAr ? 'أدخل وزن الرضيع بالأعلى لحساب السعرات.' : 'Enter baby weight above to calculate calories.'}</div>`;
       const milkKcalMl = parseNum(tp.milkCustom) || 0;
       const milkKcalKgD = (c.feedsMlDay * milkKcalMl) / wt;
-      const dexKcalKgD = c.ivPositive && !c.elecExceedsIv ? (c.girActual * 1.44 * 3.4) : 0; // 3.4 kcal/g IV dextrose
+      const dexKcalKgD = c.ivPositive && !c.elecExceedsIv ? (c.girActual * 1.44 * 3.4) : 0;
       const aaGkg = Math.max(0, parseNum(tp.aaGkg) || 0);
       const aaPct = Math.max(0.1, parseNum(tp.aaPct) || 10);
       const aaMl24 = (aaGkg * wt) / (aaPct / 100);
@@ -2831,32 +2843,39 @@ const I18N = {
       const lipGkg = Math.max(0, parseNum(tp.lipGkg) || 0);
       const lipPct = Math.max(0.1, parseNum(tp.lipPct) || 20);
       const lipMl24 = (lipGkg * wt) / (lipPct / 100);
-      const lipKcalKgD = lipGkg * 10; // 20% = 2 kcal/mL = 10 kcal/g
+      const lipKcalKgD = lipGkg * 10;
       const totalKcal = milkKcalKgD + dexKcalKgD + aaKcalKgD + lipKcalKgD;
       const pct = v => totalKcal > 0 ? (v / totalKcal) * 100 : 0;
       const totalTpnVol = aaMl24 + lipMl24;
-      const statusCls = totalKcal >= 100 && totalKcal <= 135 ? 'tint-success ' + 'text-success' : totalKcal < 60 ? 'tint-warning ' + 'text-warning' : 'tint-primary ' + 'text-primary';
 
       return `
-        <div class="card stack-md">
-          <div class="fact-box tint-primary">
-            <div class="text-xs text-muted font-semibold">${isAr ? 'إجمالي السعرات اليومي (من الرضعات + الوريدي)' : 'Total Calories (Enteral + IV)'}</div>
-            <div class="text-3xl font-extrabold text-primary num">${totalKcal.toFixed(1)} <span class="text-sm font-semibold">kcal/kg/day</span></div>
-            <div class="text-xs text-muted num mt-1">${(totalKcal * wt).toFixed(0)} kcal/day total • ${isAr ? 'الهدف المعتاد للنمو ~110–130 kcal/kg/d' : 'Typical growth goal ~110–130 kcal/kg/d'}</div>
+        <div class="card fl-card stack-sm">
+          <div class="kpi-box tint-primary" style="padding:12px 10px;text-align:center">
+            <div class="text-xs text-muted font-semibold">${isAr ? 'إجمالي السعرات اليومي' : 'Total Daily Calories'}</div>
+            <div class="fl-kpi-val text-primary num" style="font-size:1.75rem">${totalKcal.toFixed(1)} <span class="fl-kpi-unit">kcal/kg/d</span></div>
+            <div class="fl-kpi-sub num">${(totalKcal * wt).toFixed(0)} kcal/d • ${isAr ? 'الهدف ~110–130' : 'Goal ~110–130'}</div>
           </div>
-          <div class="w-full h-5 rounded-full overflow-hidden flex border border-[var(--border)] bg-[var(--background)]" style="display:flex;height:18px;border-radius:9999px;overflow:hidden">
-            ${milkKcalKgD > 0 ? `<div style="width:${pct(milkKcalKgD)}%;background:#10b981"></div>` : ''}
-            ${dexKcalKgD > 0 ? `<div style="width:${pct(dexKcalKgD)}%;background:var(--primary)"></div>` : ''}
-            ${aaKcalKgD > 0 ? `<div style="width:${pct(aaKcalKgD)}%;background:#6366f1"></div>` : ''}
-            ${lipKcalKgD > 0 ? `<div style="width:${pct(lipKcalKgD)}%;background:#f59e0b"></div>` : ''}
+          <div class="fl-budget-wrap">
+            <div class="fl-budget-bar">
+              ${milkKcalKgD > 0 ? `<div style="width:${pct(milkKcalKgD)}%;background:#10b981"></div>` : ''}
+              ${dexKcalKgD > 0 ? `<div style="width:${pct(dexKcalKgD)}%;background:var(--primary)"></div>` : ''}
+              ${aaKcalKgD > 0 ? `<div style="width:${pct(aaKcalKgD)}%;background:#6366f1"></div>` : ''}
+              ${lipKcalKgD > 0 ? `<div style="width:${pct(lipKcalKgD)}%;background:#f59e0b"></div>` : ''}
+            </div>
+            <div class="fl-legend">
+              <span class="fl-legend-item"><span class="fl-swatch" style="background:#10b981"></span>${isAr ? 'حليب' : 'Milk'}</span>
+              <span class="fl-legend-item"><span class="fl-swatch" style="background:var(--primary)"></span>${isAr ? 'جلوكوز' : 'Dex'}</span>
+              <span class="fl-legend-item"><span class="fl-swatch" style="background:#6366f1"></span>AA</span>
+              <span class="fl-legend-item"><span class="fl-swatch" style="background:#f59e0b"></span>Lipids</span>
+            </div>
           </div>
           <div class="fl-grid-2">
-            <div class="fact-box tint-muted"><div class="text-xs text-muted">🍼 ${isAr ? 'الرضعات' : 'Enteral Milk'}</div><div class="font-extrabold num">${milkKcalKgD.toFixed(1)} kcal/kg/d</div><div class="text-xs text-muted num">${c.feedsMlDay.toFixed(1)} mL/d</div></div>
-            <div class="fact-box tint-muted"><div class="text-xs text-muted">🍬 ${isAr ? 'جلوكوز وريدي' : 'IV Dextrose'}</div><div class="font-extrabold num">${dexKcalKgD.toFixed(1)} kcal/kg/d</div><div class="text-xs text-muted num">GIR ${c.girActual.toFixed(2)}</div></div>
-            <div class="fact-box tint-muted"><div class="text-xs text-muted">🧬 ${isAr ? `أحماض أمينية (${aaPct}%)` : `Amino Acids (${aaPct}%)`}</div><div class="font-extrabold num">${aaKcalKgD.toFixed(1)} kcal/kg/d</div><div class="text-xs text-primary fw-bold num">${aaMl24.toFixed(1)} mL/d (${(aaMl24/24).toFixed(2)}/h)</div></div>
-            <div class="fact-box tint-muted"><div class="text-xs text-muted">🧈 ${isAr ? `دهون وريدية (${lipPct}%)` : `IV Lipids (${lipPct}%)`}</div><div class="font-extrabold num">${lipKcalKgD.toFixed(1)} kcal/kg/d</div><div class="text-xs text-primary fw-bold num">${lipMl24.toFixed(1)} mL/d (${(lipMl24/24).toFixed(2)}/h)</div></div>
+            <div class="fl-metric-box"><div class="fl-metric-lbl">🍼 ${isAr ? 'الرضعات' : 'Milk'}</div><div class="fl-metric-val num">${milkKcalKgD.toFixed(1)}</div><div class="text-xs text-muted num">${c.feedsMlDay.toFixed(1)} mL/d</div></div>
+            <div class="fl-metric-box"><div class="fl-metric-lbl">🍬 ${isAr ? 'جلوكوز IV' : 'IV Dex'}</div><div class="fl-metric-val num">${dexKcalKgD.toFixed(1)}</div><div class="text-xs text-muted num">GIR ${c.girActual.toFixed(2)}</div></div>
+            <div class="fl-metric-box"><div class="fl-metric-lbl">🧬 AA (${aaPct}%)</div><div class="fl-metric-val num">${aaKcalKgD.toFixed(1)}</div><div class="text-xs text-primary fw-bold num">${aaMl24.toFixed(1)} mL/d</div></div>
+            <div class="fl-metric-box"><div class="fl-metric-lbl">🧈 Lipids (${lipPct}%)</div><div class="fl-metric-val num">${lipKcalKgD.toFixed(1)}</div><div class="text-xs text-primary fw-bold num">${lipMl24.toFixed(1)} mL/d</div></div>
           </div>
-          ${totalTpnVol > 0 ? `<div class="box-soft tint-warning text-xs">ℹ️ ${isAr ? `إجمالي حجم الأحماض الأمينية والدهون = <strong class="num">${totalTpnVol.toFixed(1)} mL/day</strong> — تذكّر خصمه من خانة "سوائل أخرى" في تبويب السوائل والإلكتروليت لعدم تجاوز TDF.` : `Total AA + Lipids volume = <strong class="num">${totalTpnVol.toFixed(1)} mL/day</strong> — remember to enter it in "Other IV" in Fluids to stay within TDF.`}</div>` : ''}
+          ${totalTpnVol > 0 ? `<div class="box-soft tint-warning text-xs">ℹ️ ${isAr ? `حجم AA + Lipids = <strong class="num">${totalTpnVol.toFixed(1)} mL/d</strong> — اخصمه من "سوائل أخرى" في السوائل.` : `AA + Lipids = <strong class="num">${totalTpnVol.toFixed(1)} mL/d</strong> — deduct via "Other IV".`}</div>` : ''}
         </div>
       `;
     }
@@ -2866,27 +2885,36 @@ const I18N = {
       const isAr = state.lang === 'ar';
       return `
         <div class="calc-grid">
-          <div class="card stack-sm">
-            <h2 class="text-sm sm:text-base font-extrabold">🥛 ${isAr ? 'حاسبة السعرات والبروتين والدهون (TPN)' : 'Calories, Protein & Lipids (TPN)'}</h2>
-            <p class="text-xs text-muted">${isAr ? 'بتقرأ كمية الرضعات والجلوكوز الفعلي تلقائياً من تبويب السوائل والإلكتروليت.' : 'Automatically pulls Enteral Milk &amp; IV Dextrose from the Fluids &amp; Electrolytes tab.'}</p>
-            <div class="space-y-3 text-xs">
-              <div class="space-y-1.5">
-                <strong class="block">${isAr ? 'سعرات الحليب (kcal/mL):' : 'Milk Energy Density (kcal/mL):'}</strong>
-                <div class="fl-row">
-                  ${[['0.67', '20 kcal/oz (0.67)'], ['0.80', '24 kcal/oz (0.80)'], ['0.90', '27 kcal/oz (0.90)']].map(([v, l]) => `<button type="button" data-tpn-milk="${v}" class="btn-chip num ${Math.abs(parseNum(tp.milkCustom)-Number(v))<0.01 ? 'active' : ''}">${l}</button>`).join('')}
-                  <input id="tpn-milk" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(tp.milkCustom)}" class="fl-inp num" style="width:74px" />
+          <div class="card fl-card stack-sm">
+            <h2 class="fl-card-title">🥛 ${isAr ? 'السعرات والتغذية الوريدية (TPN)' : 'Calories &amp; TPN'}</h2>
+            <div class="stack-sm">
+              <div class="fl-form-row">
+                <label for="tpn-milk">${isAr ? 'سعرات الحليب:' : 'Milk (kcal/mL):'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="tpn-milk" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(tp.milkCustom)}" class="fl-inp num" style="width:70px" />
+                  <div class="fl-chip-row">
+                    ${[['0.67', '20 kcal/oz'], ['0.80', '24 kcal/oz'], ['0.90', '27 kcal/oz']].map(([v, l]) => `<button type="button" data-tpn-milk="${v}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(tp.milkCustom)-Number(v))<0.01 ? 'active' : ''}">${l}</button>`).join('')}
+                  </div>
                 </div>
               </div>
-              <div class="fl-row-between"><label for="tpn-aa" class="font-bold">${isAr ? 'الأحماض الأمينية (g/kg/day):' : 'Amino Acids (g/kg/day):'}</label>
-                <div class="fl-row ltr"><input id="tpn-aa" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(tp.aaGkg)}" class="fl-inp num" style="width:74px" />
-                  <select id="tpn-aa-pct" class="fl-sel"><option value="10" ${tp.aaPct==='10'?'selected':''}>10%</option><option value="6" ${tp.aaPct==='6'?'selected':''}>6%</option><option value="8.5" ${tp.aaPct==='8.5'?'selected':''}>8.5%</option></select></div></div>
-              <div class="fl-row-between"><label for="tpn-lip" class="font-bold">${isAr ? 'الدهون الوريدية (g/kg/day):' : 'IV Lipids (g/kg/day):'}</label>
-                <div class="fl-row ltr"><input id="tpn-lip" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(tp.lipGkg)}" class="fl-inp num" style="width:74px" />
-                  <select id="tpn-lip-pct" class="fl-sel"><option value="20" ${tp.lipPct==='20'?'selected':''}>20% (SMOF/Intralipid)</option><option value="10" ${tp.lipPct==='10'?'selected':''}>10%</option></select></div></div>
-              <div class="box-soft tint-muted text-xs">${isAr ? 'معاملات السعرات القياسية: جلوكوز وريدي = 3.4 kcal/g • أحماض أمينية = 4 kcal/g • دهون 20% = 2 kcal/mL (10 kcal/g). مرجع DRAFT — يحتاج اعتماد الصيدلية.' : 'Standard factors: IV dextrose = 3.4 kcal/g • AA = 4 kcal/g • 20% lipids = 2 kcal/mL (10 kcal/g). DRAFT reference.'}</div>
+              <div class="fl-form-row">
+                <label for="tpn-aa">${isAr ? 'أحماض أمينية (g/kg/d):' : 'Amino Acids (g/kg/d):'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="tpn-aa" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(tp.aaGkg)}" class="fl-inp num" style="width:70px" />
+                  <select id="tpn-aa-pct" class="fl-sel"><option value="10" ${tp.aaPct==='10'?'selected':''}>10%</option><option value="6" ${tp.aaPct==='6'?'selected':''}>6%</option><option value="8.5" ${tp.aaPct==='8.5'?'selected':''}>8.5%</option></select>
+                </div>
+              </div>
+              <div class="fl-form-row">
+                <label for="tpn-lip">${isAr ? 'دهون وريدية (g/kg/d):' : 'IV Lipids (g/kg/d):'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="tpn-lip" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(tp.lipGkg)}" class="fl-inp num" style="width:70px" />
+                  <select id="tpn-lip-pct" class="fl-sel"><option value="20" ${tp.lipPct==='20'?'selected':''}>20%</option><option value="10" ${tp.lipPct==='10'?'selected':''}>10%</option></select>
+                </div>
+              </div>
+              <div class="text-xs text-muted fl-section-divider">${isAr ? 'يسحب الرضعات والجلوكوز تلقائياً من السوائل • Dex 3.4 • AA 4 • Lipids 10 kcal/g.' : 'Pulls Milk &amp; Dex from Fluids • Dex 3.4 • AA 4 • Lipids 10 kcal/g.'}</div>
             </div>
           </div>
-          <div id="tpn-out" class="stack-lg sticky-col">${renderTpnOut()}</div>
+          <div id="tpn-out" class="stack-sm sticky-col">${renderTpnOut()}</div>
         </div>
       `;
     }
@@ -2909,24 +2937,24 @@ const I18N = {
       const status = !Number.isFinite(uopRate) ? '' : uopRate < 1 ? 'oligo' : uopRate > 4 ? 'poly' : 'ok';
 
       return `
-        <div class="card stack-md">
+        <div class="card fl-card stack-sm">
           <div class="fl-grid-2">
-            <div class="fact-box tint-primary">
-              <div class="text-xs text-muted font-semibold">${isAr ? 'معدل إخراج البول (UOP)' : 'Urine Output Rate'}</div>
-              <div class="text-3xl font-extrabold num ${status==='oligo'?'text-error':status==='poly'?'text-warning':'text-primary'}">${Number.isFinite(uopRate) ? uopRate.toFixed(2) : '—'} <span class="text-xs">mL/kg/h</span></div>
+            <div class="kpi-box tint-primary" style="padding:12px 10px;text-align:center">
+              <div class="text-xs text-muted font-semibold">${isAr ? 'معدل البول (UOP)' : 'Urine Output'}</div>
+              <div class="fl-kpi-val num ${status==='oligo'?'text-error':status==='poly'?'text-warning':'text-primary'}">${Number.isFinite(uopRate) ? uopRate.toFixed(2) : '—'} <span class="fl-kpi-unit">mL/kg/h</span></div>
               <div class="text-xs font-bold mt-1 ${status==='oligo'?'text-error':status==='poly'?'text-warning':'text-success'}">
-                ${status==='oligo' ? (isAr ? '⛔ قلة بول (<1 mL/kg/h) — راجع الكلى وتجنّب K⁺!' : '⛔ Oliguria (<1) — check renal status &amp; avoid K⁺!')
-                  : status==='poly' ? (isAr ? '⚠️ زيادة بول (>4 mL/kg/h) — راقب الصوديوم والسوائل' : '⚠️ Polyuria (>4) — watch Na⁺ &amp; hydration')
-                  : status==='ok' ? (isAr ? '✓ طبيعي (1–4 mL/kg/h)' : '✓ Normal (1–4 mL/kg/h)') : ''}
+                ${status==='oligo' ? (isAr ? '⛔ قلة بول (<1) — تجنّب K⁺' : '⛔ Oliguria (<1)')
+                  : status==='poly' ? (isAr ? '⚠️ زيادة بول (>4)' : '⚠️ Polyuria (>4)')
+                  : status==='ok' ? (isAr ? '✓ طبيعي (1–4)' : '✓ Normal (1–4)') : ''}
               </div>
             </div>
-            <div class="fact-box tint-muted">
-              <div class="text-xs text-muted font-semibold">${isAr ? 'توازن 24 ساعة (In − Out)' : '24h Net Balance (In − Out)'}</div>
-              <div class="text-2xl font-extrabold num">${Number.isFinite(balance) ? (balance >= 0 ? '+' : '') + balance.toFixed(1) : '—'} <span class="text-xs">mL/d</span></div>
-              <div class="text-xs text-muted num mt-1">In ${Number.isFinite(totalIn24)?totalIn24.toFixed(0):'—'} − Out ${totalOut24.toFixed(0)} mL</div>
+            <div class="kpi-box tint-muted" style="padding:12px 10px;text-align:center">
+              <div class="text-xs text-muted font-semibold">${isAr ? 'التوازن (24 ساعة)' : '24h Net Balance'}</div>
+              <div class="fl-kpi-val num">${Number.isFinite(balance) ? (balance >= 0 ? '+' : '') + balance.toFixed(1) : '—'} <span class="fl-kpi-unit">mL/d</span></div>
+              <div class="fl-kpi-sub num">In ${Number.isFinite(totalIn24)?totalIn24.toFixed(0):'—'} − Out ${totalOut24.toFixed(0)}</div>
             </div>
           </div>
-          <div class="box-soft tint-muted text-xs">${isAr ? `البول المتوقع لـ 24 ساعة بنفس المعدل = <strong class="num">${urine24.toFixed(1)} mL/day</strong>. لا يشمل الفاقد غير المحسوس (insensible water loss).` : `Projected 24h urine = <strong class="num">${urine24.toFixed(1)} mL/day</strong>. Excludes insensible water loss.`}</div>
+          <div class="box-soft tint-muted text-xs">${isAr ? `البول المتوقع 24 س = <strong class="num">${urine24.toFixed(1)} mL/d</strong> (لا يشمل الفاقد غير المحسوس).` : `Projected 24h urine = <strong class="num">${urine24.toFixed(1)} mL/d</strong> (excludes insensible loss).`}</div>
         </div>
       `;
     }
@@ -2936,21 +2964,31 @@ const I18N = {
       const isAr = state.lang === 'ar';
       return `
         <div class="calc-grid">
-          <div class="card stack-sm">
-            <h2 class="text-sm sm:text-base font-extrabold">🧪 ${isAr ? 'إخراج البول وتوازن السوائل (UOP)' : 'Urine Output &amp; Fluid Balance'}</h2>
-            <div class="space-y-2.5 text-xs">
-              <div class="fl-row-between"><label for="uop-ml" class="font-bold">${isAr ? 'كمية البول (mL):' : 'Urine volume (mL):'}</label>
-                <input id="uop-ml" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.urineMl)}" class="fl-inp num" /></div>
-              <div class="fl-row-between"><label for="uop-hr" class="font-bold">${isAr ? 'خلال عدد ساعات:' : 'Over hours:'}</label>
-                <div class="fl-row ltr"><input id="uop-hr" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.hours)}" class="fl-inp num" style="width:74px" />
-                  ${[4, 6, 8, 12, 24].map(h => `<button type="button" data-uop-hr="${h}" class="btn-chip num ${Math.abs(parseNum(u.hours)-h)<0.01 ? 'active' : ''}">${h}h</button>`).join('')}</div></div>
-              <div class="fl-row-between"><label for="uop-stool" class="font-bold">${isAr ? 'براز/مخرجات معدية (mL/d):' : 'Stool/NG output (mL/d):'}</label>
-                <input id="uop-stool" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.stoolMl)}" class="fl-inp num" /></div>
-              <div class="fl-row-between"><label for="uop-oth" class="font-bold">${isAr ? 'مخرجات أخرى/درنقة (mL/d):' : 'Other losses/drains (mL/d):'}</label>
-                <input id="uop-oth" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.otherOutMl)}" class="fl-inp num" /></div>
+          <div class="card fl-card stack-sm">
+            <h2 class="fl-card-title">🧪 ${isAr ? 'البول وتوازن السوائل (UOP)' : 'UOP &amp; Fluid Balance'}</h2>
+            <div class="stack-sm">
+              <div class="fl-form-row">
+                <label for="uop-ml">${isAr ? 'كمية البول (mL):' : 'Urine vol (mL):'}</label>
+                <input id="uop-ml" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.urineMl)}" class="fl-inp num" />
+              </div>
+              <div class="fl-form-row">
+                <label for="uop-hr">${isAr ? 'خلال ساعات:' : 'Over hours:'}</label>
+                <div class="fl-inline-field ltr">
+                  <input id="uop-hr" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.hours)}" class="fl-inp num" style="width:68px" />
+                  <div class="fl-chip-row">${[4, 6, 8, 12, 24].map(h => `<button type="button" data-uop-hr="${h}" class="btn-chip fl-chip-sm num ${Math.abs(parseNum(u.hours)-h)<0.01 ? 'active' : ''}">${h}h</button>`).join('')}</div>
+                </div>
+              </div>
+              <div class="fl-form-row">
+                <label for="uop-stool">${isAr ? 'براز / معدي (mL/d):' : 'Stool / NG (mL/d):'}</label>
+                <input id="uop-stool" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.stoolMl)}" class="fl-inp num" />
+              </div>
+              <div class="fl-form-row">
+                <label for="uop-oth">${isAr ? 'مخرجات أخرى (mL/d):' : 'Other losses (mL/d):'}</label>
+                <input id="uop-oth" type="text" inputmode="decimal" dir="ltr" value="${escapeHtml(u.otherOutMl)}" class="fl-inp num" />
+              </div>
             </div>
           </div>
-          <div id="uop-out" class="stack-lg sticky-col">${renderUopOut()}</div>
+          <div id="uop-out" class="stack-sm sticky-col">${renderUopOut()}</div>
         </div>
       `;
     }
@@ -3648,7 +3686,7 @@ const I18N = {
               { id: 'tpn', label: state.lang === 'ar' ? 'السعرات (TPN)' : 'Calories / TPN' },
               { id: 'uop', label: state.lang === 'ar' ? 'البول والتوازن' : 'UOP & Balance' }
             ], sub, 'flsub');
-            const body = sub === 'main' ? renderFluidsTab() : `<div class="stack-lg fade-in">${renderPatientBar()}${sub === 'dexmix' ? renderDexMixSub() : sub === 'tpn' ? renderTpnSub() : renderUopSub()}</div>`;
+            const body = sub === 'main' ? renderFluidsTab() : `<div class="stack-sm fade-in">${sub === 'dexmix' ? renderDexMixSub() : renderPatientBar() + (sub === 'tpn' ? renderTpnSub() : renderUopSub())}</div>`;
             return `<div class="stack-lg">${bar}${body}</div>`;
           })()
         : state.tab === 'sheet' ? (() => {
